@@ -297,3 +297,23 @@ class MotionMarkupTests(TestCase):
         self.assertContains(page, 'class="right fresh"')
         nxt = self.client.get("/c/aws-clf-c02/practice/?round=1")
         self.assertEqual(sum("fresh" in step for step in nxt.context["steps"]), 0)
+
+
+class SelfHostTests(TestCase):
+    def test_healthz_is_public(self):
+        response = self.client.get("/healthz")
+        self.assertEqual(response.status_code, 200)
+
+    def test_bootstrap_creates_admin_once(self):
+        from io import StringIO
+        from django.core.management import call_command
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        out = StringIO()
+        with self.settings():
+            call_command("bootstrap", stdout=out)
+        self.assertEqual(User.objects.filter(is_superuser=True).count(), 1)
+        self.assertIn("Password:", out.getvalue())
+        out2 = StringIO(); call_command("bootstrap", stdout=out2)
+        self.assertEqual(User.objects.count(), 1)
+        self.assertEqual(out2.getvalue(), "")

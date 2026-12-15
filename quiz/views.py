@@ -3,7 +3,7 @@ import random
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.db.models import Count, Q
-from django.http import Http404, HttpResponseBadRequest, JsonResponse
+from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.utils.http import urlencode
@@ -288,3 +288,11 @@ def exam_result(request, pk):
             "passed": percent >= exam.certification.pass_percent,
         },
     )
+
+
+@login_not_required
+def healthz(request):
+    """Used by the container health check; touches the database so a broken volume shows up."""
+    from django.db import connection
+    connection.ensure_connection()
+    return HttpResponse("ok", content_type="text/plain")

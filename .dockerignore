@@ -1,6 +1,8 @@
+data
 .venv
 __pycache__
-data
 staticfiles
 .env
 .git
+.github
+*.md

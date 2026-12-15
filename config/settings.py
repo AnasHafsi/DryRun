@@ -1,4 +1,5 @@
 import os
+import secrets
 from datetime import timedelta
 from pathlib import Path
 
@@ -13,11 +14,32 @@ def env_list(name, default):
 
 APP_NAME = os.environ.get("APP_NAME", "DryRun")
 DEBUG = os.environ.get("DEBUG") == "1"
+DATA_DIR = Path(os.environ.get("DATA_DIR", BASE_DIR / "data"))
+
+
+def secret_from_data_dir():
+    """No SECRET_KEY given: make one on first use and keep it in the data folder."""
+    keyfile = DATA_DIR / "secret_key"
+    if not keyfile.exists():
+        try:
+            fd = os.open(keyfile, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w") as f:
+                f.write(secrets.token_urlsafe(50))
+        except FileExistsError:
+            pass
+    return keyfile.read_text().strip()
+
+
 SECRET_KEY = os.environ.get("SECRET_KEY") or ("dev-only-not-secret" if DEBUG else "")
 if not SECRET_KEY:
-    raise ImproperlyConfigured("Set SECRET_KEY, or DEBUG=1 for local development.")
+    try:
+        SECRET_KEY = secret_from_data_dir()
+    except OSError as error:
+        raise ImproperlyConfigured(f"Set SECRET_KEY (cannot keep one in {DATA_DIR}: {error}).")
 
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
+if "*" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS += [h for h in ("localhost", "127.0.0.1") if h not in ALLOWED_HOSTS]  # the container health check calls these
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "")
 
 INSTALLED_APPS = [
@@ -65,7 +87,7 @@ TEMPLATES = [
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": Path(os.environ.get("DATA_DIR", BASE_DIR / "data")) / "db.sqlite3",
+        "NAME": DATA_DIR / "db.sqlite3",
     }
 }
 

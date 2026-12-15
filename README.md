@@ -1,20 +1,79 @@
-# DryRun (working name)
+# DryRun
 
-Practice app for certification exams. Django + HTMX. First pack: AWS Cloud Practitioner (CLF-C02).
+A practice app for certification exams, built to be self-hosted with Docker. Quick rounds,
+timed mock exams, a "review my mistakes" mode and per-topic progress, on a phone or a desktop.
+First pack: AWS Certified Cloud Practitioner (CLF-C02), with 112 original questions. Django + HTMX, SQLite.
 
-## Run locally
+## Quick start
+
+You need Docker with the compose plugin.
+
+    git clone https://github.com/AnasHafsi/DryRun.git && cd DryRun
+    docker compose up -d --build
+    docker compose logs dryrun | grep -A4 "First run"
+
+Open http://localhost:8000 and sign in with the `admin` account from the logs. The password is
+generated and shown once; change it at `/password/`. Add the other people in `/admin/` (Users).
+There is no public sign-up.
+
+Everything is stored in one Docker volume (`dryrun-data`): the database and the secret key. No
+`.env` file is needed. To change anything, copy `.env.example` to `.env` and run
+`docker compose up -d` again.
+
+Once a published image exists you can skip the build and use `docker compose pull` instead.
+
+## Settings
+
+All optional, set in `.env`:
+
+| Variable | Default | What it does |
+|---|---|---|
+| `PORT` | `8000` | Port on the host |
+| `ADMIN_USER`, `ADMIN_PASSWORD` | `admin`, generated | The first admin, created only when there are no users |
+| `ALLOWED_HOSTS` | any | Hostnames the site answers to. Set it when the site is public |
+| `CSRF_TRUSTED_ORIGINS` | none | `https://your.host`, needed behind a TLS proxy |
+| `HTTPS` | off | Set to `1` behind a TLS proxy: secure cookies, and the real client IP for rate limiting |
+| `SECRET_KEY` | generated | Kept in the data volume if you don't set it |
+| `TIME_ZONE` | `Europe/Paris` | Display time zone |
+| `WORKERS` | `2` | Web server processes |
+
+## Putting it on the internet
+
+Use a reverse proxy that does TLS (Nginx Proxy Manager, Caddy, Traefik). TLS is also what lets
+people install DryRun on their phone as an app. Point the proxy at the `dryrun` container on
+port 8000, then set in `.env`:
+
+    ALLOWED_HOSTS=dryrun.example.com
+    CSRF_TRUSTED_ORIGINS=https://dryrun.example.com
+    HTTPS=1
+
+and remove the `ports:` entry from `compose.yaml` if the proxy shares a Docker network with it.
+
+## Updating
+
+    git pull && docker compose up -d --build
+
+Migrations and new questions are applied at start. Existing questions and your edits are kept.
+
+## Backups
+
+    docker compose exec dryrun python manage.py backup
+
+Writes a consistent copy of the database to `backups/` inside the volume (the newest 14 are kept)
+and is safe while the app runs. Copy them out of the volume, for example with
+`docker compose cp dryrun:/data/backups ./backups`. Run it from cron for regular backups.
+To restore, stop the app and put a backup file back as `db.sqlite3` in the volume.
+
+## Run without Docker (development)
 
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
     export DEBUG=1
-    mkdir -p data
     .venv/bin/python manage.py migrate
     .venv/bin/python manage.py import_packs
     .venv/bin/python manage.py createsuperuser
-    .venv/bin/python manage.py runserver 127.0.0.1:8010
+    .venv/bin/python manage.py runserver
 
 Tests: `DEBUG=1 .venv/bin/python manage.py test`
-
-Add people in `/admin/` (Users). There is no public sign-up. Users change their own password at `/password/`.
 
 ## Question packs
 
@@ -29,16 +88,10 @@ Each question has a `task` (exam guide topic, e.g. `3.4`); staff see the per-top
 ## Login rate limiting
 
 django-axes: 5 wrong passwords lock the client IP and that username for 30 minutes.
-Behind the proxy (`HTTPS=1`) the client IP comes from `X-Real-IP`, which Nginx Proxy
-Manager sets itself. Only expose the container through NPM, never publish its port,
-or a client could fake that header. Unlock early: `docker exec dryrun python manage.py axes_reset`.
-
-## Not done yet
-
-- Deployment: needs a `.env`, a `data/` folder writable by uid 1000, and a TLS
-  reverse proxy (required to install on a phone as an app).
-- Backups of `data/db.sqlite3`.
-- CKA/CKAD hands-on labs.
+With `HTTPS=1` (behind a reverse proxy) the client IP comes from `X-Real-IP`, which Nginx Proxy
+Manager and Caddy-style proxies set themselves. In that setup only the proxy should reach the
+container: don't publish its port to the internet, or a client could fake that header.
+Unlock early: `docker compose exec dryrun python manage.py axes_reset`.
 
 ## Design
 
