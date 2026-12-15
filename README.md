@@ -46,3 +46,11 @@ Fonts are self-hosted in `quiz/static/quiz/fonts/`: Bricolage Grotesque (interfa
 Literata (question text), both under the SIL Open Font License. Colours and spacing are
 CSS variables at the top of `quiz/static/quiz/app.css`; green and red are only used to
 mean right and wrong.
+
+## Licence
+
+DryRun's own code and question packs are under the MIT licence (`LICENSE`).
+Third-party files keep their own licences: the fonts (SIL Open Font License, texts in
+`quiz/static/quiz/fonts/`), htmx (0BSD) and the Python dependencies in `requirements.txt`.
+The questions are original and link to AWS documentation; they are not affiliated with or
+endorsed by AWS.
