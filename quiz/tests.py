@@ -317,3 +317,23 @@ class SelfHostTests(TestCase):
         out2 = StringIO(); call_command("bootstrap", stdout=out2)
         self.assertEqual(User.objects.count(), 1)
         self.assertEqual(out2.getvalue(), "")
+
+
+class ReviewFlagTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        from quiz.models import Certification, Domain, Question, Choice
+        self.user = get_user_model().objects.create_user("flagger", password="pw-flag-test-1")
+        cert = Certification.objects.create(slug="t", name="T", code="T1", exam_questions=5, exam_minutes=10, pass_percent=70)
+        dom = Domain.objects.create(certification=cert, number=1, name="D", weight=100)
+        self.q = Question.objects.create(domain=dom, key="k", text="Which one?", explanation="Because.", source_url="https://example.com", reviewed=False)
+        Choice.objects.create(question=self.q, text="Right", correct=True)
+        Choice.objects.create(question=self.q, text="Wrong", correct=False)
+        self.client.force_login(self.user)
+
+    def test_flag_shows_until_reviewed(self):
+        page = self.client.get("/c/t/practice/")
+        self.assertContains(page, "Not reviewed yet")
+        self.q.reviewed = True; self.q.save()
+        page = self.client.get("/c/t/practice/")
+        self.assertNotContains(page, "Not reviewed yet")

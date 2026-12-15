@@ -10,7 +10,8 @@
 {% endfor %}
 </div>
 <p class="explain">{{ question.explanation }}</p>
+{% if not question.reviewed %}<p class="flag-row">{% include "quiz/_flag.html" %} <span class="muted small">No person has checked this answer yet, so check the AWS documentation if it surprises you.</span></p>{% endif %}
 <p class="meta">
-  {% if question.task %}Topic {{ question.task.code }}, {{ question.task.title|lower }}. {% endif %}<a href="{{ question.source_url }}" target="_blank" rel="noopener">AWS documentation</a>{% if not question.reviewed %}. Not reviewed yet.{% endif %}
+  {% if question.task %}Topic {{ question.task.code }}, {{ question.task.title|lower }}. {% endif %}<a href="{{ question.source_url }}" target="_blank" rel="noopener">AWS documentation</a>
   {% if user.is_staff %} <a href="{% url 'admin:quiz_question_change' question.pk %}">Edit question</a>{% endif %}
 </p>

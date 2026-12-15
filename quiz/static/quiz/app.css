@@ -123,6 +123,9 @@ p { margin: 0 0 1rem; }
 
 /* ---- question and answers ---- */
 .q { font: 520 1.28rem/1.5 var(--serif); margin: 0 0 1.3rem; white-space: pre-line; text-wrap: pretty; }
+.flag-row { margin: 0 0 .9rem; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; }
+.flag { display: inline-flex; align-items: center; gap: .35rem; padding: .18rem .6rem .18rem .5rem; border: 1px solid currentColor; border-radius: 999px; color: var(--warn); font-size: .8rem; font-weight: 650; line-height: 1.3; }
+.flag svg { flex: none; }
 .hint { margin: -.7rem 0 1rem; color: var(--muted); font-size: .92rem; }
 .choices { counter-reset: opt; margin: 0 -.5rem 1.5rem; border-bottom: 1px solid var(--rule); }
 .choice { position: relative; display: grid; grid-template-columns: 2rem 1fr; gap: .95rem; align-items: start;

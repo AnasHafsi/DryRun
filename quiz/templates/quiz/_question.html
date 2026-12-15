@@ -10,6 +10,7 @@
   {% if in_round %}{% include "quiz/_tally.html" with cells=steps extra="round swap-in" label="Round progress" %}{% endif %}
   <form class="swap-in" hx-post="{% url 'answer' question.pk %}" hx-target="#card" hx-swap="innerHTML show:window:top" hx-disabled-elt="find button.btn">
     <h1 class="sr-only" tabindex="-1" data-focus>{% if in_round %}Question {{ position }} of {{ size }}{% else %}Practice question{% endif %}</h1>
+    {% if not question.reviewed %}<p class="flag-row">{% include "quiz/_flag.html" %}</p>{% endif %}
     <p class="q" id="q-{{ question.pk }}">{{ question.text }}</p>
     {% if multi > 1 %}<p class="hint" id="h-{{ question.pk }}">Choose {{ multi }} answers.</p>{% endif %}
     <div class="choices{% if multi > 1 %} multi{% endif %}" role="{% if multi > 1 %}group{% else %}radiogroup{% endif %}" aria-labelledby="q-{{ question.pk }}"{% if multi > 1 %} aria-describedby="h-{{ question.pk }}"{% endif %}>
