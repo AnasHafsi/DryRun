@@ -1,5 +1,6 @@
 {% extends "quiz/base.html" %}
 {% block content %}
+<div class="col">
 <h1>Log in</h1>
 <p class="muted">Practice questions for cloud and DevOps certificates.</p>
 <form method="post" class="form">
@@ -10,4 +11,5 @@
   <input type="hidden" name="next" value="{{ next }}">
   <button class="btn">Log in</button>
 </form>
+</div>
 {% endblock %}

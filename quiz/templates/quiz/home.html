@@ -1,5 +1,6 @@
 {% extends "quiz/base.html" %}
 {% block content %}
+<div class="col">
 <h1>Practice</h1>
 <div class="actions" style="margin-top:1.4rem">
 {% for cert in certs %}
@@ -10,5 +11,6 @@
 {% empty %}
   <p>No question packs yet. Run <code>python manage.py import_packs</code>.</p>
 {% endfor %}
+</div>
 </div>
 {% endblock %}

@@ -25,6 +25,7 @@
     <input type="hidden" name="round" value="{% if in_round %}1{% endif %}">
     <input type="hidden" name="domain" value="{{ domain.number|default:'' }}">
     <input type="hidden" name="mistakes" value="{% if mistakes %}1{% endif %}">
+    <p class="keys">Press <kbd>A</kbd> to <kbd>D</kbd> to choose, <kbd>Enter</kbd> to check.</p>
     <p class="errors form-msg" role="alert" hidden></p>
     <div class="dock"><button class="btn" disabled data-needs-choice>Check answer</button></div>
   </form>

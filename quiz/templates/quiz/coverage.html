@@ -1,5 +1,6 @@
 {% extends "quiz/base.html" %}
 {% block content %}
+<div class="col">
 <a class="crumb" href="{% url 'certification' cert.slug %}">‹ {{ cert.name }}</a>
 <h1>Question coverage</h1>
 <p class="muted">{{ bank }} active questions by exam guide topic. Topics with fewer than 3 are marked in red.</p>
@@ -11,4 +12,5 @@
   {% endfor %}
 {% endfor %}
 {% if untagged %}<p class="muted">{{ untagged }} questions have no topic yet.</p>{% endif %}
+</div>
 {% endblock %}

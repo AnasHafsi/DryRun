@@ -68,3 +68,20 @@ document.addEventListener("htmx:responseError", (event) =>
   showFormError(event, event.detail.xhr.responseText || "Something went wrong. Try again."));
 document.addEventListener("htmx:sendError", (event) =>
   showFormError(event, "No connection. Check your network and try again."));
+
+// Desktop keyboard: A-D (or 1-9) pick an answer, Enter presses the main button.
+document.addEventListener("keydown", (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+  const target = event.target;
+  if (target.closest("input[type=text], input[type=password], textarea, select, summary, [contenteditable]")) return;
+  const inputs = document.querySelectorAll(".choices input");
+  const letter = /^[a-d]$/i.test(event.key) ? event.key.toLowerCase().charCodeAt(0) - 97
+    : /^[1-9]$/.test(event.key) ? Number(event.key) - 1 : -1;
+  if (letter >= 0 && inputs[letter]) {
+    inputs[letter].click();
+    event.preventDefault();
+  } else if (event.key === "Enter" && !target.closest("a, button")) {
+    const button = document.querySelector(".dock .btn:not(:disabled):not(.quiet)");
+    if (button) { button.click(); event.preventDefault(); }
+  }
+});
