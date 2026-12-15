@@ -1,0 +1,9 @@
+services:
+  dryrun:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8010:8000"
+    volumes:
+      - ./data:/data

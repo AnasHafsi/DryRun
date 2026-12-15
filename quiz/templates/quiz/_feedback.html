@@ -1,0 +1,8 @@
+{% if steps %}{% include "quiz/_tally.html" with cells=steps extra="round" label="Round progress" %}{% endif %}
+<h1 class="verdict {% if correct %}good{% else %}bad{% endif %}" tabindex="-1" data-focus>{% if correct %}Correct{% else %}Not quite{% endif %}</h1>
+{% if not correct %}<p class="legend"><b>+</b> is the right answer, <b>−</b> is what you chose.</p>{% else %}<p class="legend">&nbsp;</p>{% endif %}
+<p class="q">{{ question.text }}</p>
+{% include "quiz/_review.html" %}
+<div class="dock">
+  <button class="btn" hx-target="#card" hx-swap="innerHTML show:window:top" hx-get="{% url 'practice' cert.slug %}?{{ next_qs }}">Next question</button>
+</div>

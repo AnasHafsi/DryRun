@@ -1,0 +1,7 @@
+<details class="rev">
+  <summary>
+    <span class="gutter {% if r.ok %}good{% else %}bad{% endif %}" aria-hidden="true">{% if r.ok %}+{% else %}−{% endif %}</span>
+    <span><span class="sr-only">{% if r.ok %}Right. {% elif r.skipped %}Unanswered. {% else %}Wrong. {% endif %}</span>{{ r.question.text }}{% if r.skipped %} <span class="muted">Not answered.</span>{% endif %}</span>
+  </summary>
+  <div>{% include "quiz/_review.html" with question=r.question choices=r.choices selected=r.selected %}</div>
+</details>

@@ -1,0 +1,14 @@
+{% extends "quiz/base.html" %}
+{% block content %}
+<h1>Practice</h1>
+<div class="actions" style="margin-top:1.4rem">
+{% for cert in certs %}
+  <a class="row" href="{% url 'certification' cert.slug %}">
+    <b>{{ cert.name }}</b>
+    <span>Exam {{ cert.code }}, {{ cert.total }} questions</span>
+  </a>
+{% empty %}
+  <p>No question packs yet. Run <code>python manage.py import_packs</code>.</p>
+{% endfor %}
+</div>
+{% endblock %}

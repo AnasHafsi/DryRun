@@ -1,0 +1,16 @@
+<div class="diff">
+{% for c in choices %}
+  <div class="line{% if c.correct %} add{% elif c.pk in selected %} del{% endif %}" style="--i: {{ forloop.counter0 }}">
+    <span class="gutter" aria-hidden="true">{% if c.correct %}+{% elif c.pk in selected %}−{% endif %}</span>
+    <span>
+      {{ c.text }}{% if c.pk in selected %}<span class="tag">{% if c.correct %}you chose this, right{% else %}you chose this, wrong{% endif %}</span>{% elif c.correct %}<span class="tag">right answer</span>{% endif %}
+      {% if c.why %}<span class="why">{{ c.why }}</span>{% endif %}
+    </span>
+  </div>
+{% endfor %}
+</div>
+<p class="explain">{{ question.explanation }}</p>
+<p class="meta">
+  {% if question.task %}Topic {{ question.task.code }}, {{ question.task.title|lower }}. {% endif %}<a href="{{ question.source_url }}" target="_blank" rel="noopener">AWS documentation</a>{% if not question.reviewed %}. Not reviewed yet.{% endif %}
+  {% if user.is_staff %} <a href="{% url 'admin:quiz_question_change' question.pk %}">Edit question</a>{% endif %}
+</p>

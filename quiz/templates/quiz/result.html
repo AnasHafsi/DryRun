@@ -1,0 +1,25 @@
+{% extends "quiz/base.html" %}
+{% block content %}
+<a class="crumb" href="{% url 'certification' exam.certification.slug %}">‹ {{ exam.certification.name }}</a>
+<h1>{{ exam.score }} of {{ total }} right</h1>
+<p class="{% if passed %}good{% else %}bad{% endif %}" style="font-weight:650;margin-bottom:.4rem">{{ percent }}%, {% if passed %}above{% else %}below{% endif %} the {{ exam.certification.pass_percent }}% practice target.</p>
+<p class="muted">The real exam uses a scaled score, so treat this as an indication.</p>
+
+<h2 class="section-title">By topic</h2>
+{% for d in domains %}
+  <div class="domain">
+    <header><strong>{{ d.domain.name }}</strong><span class="muted">{{ d.right }} of {{ d.total }}</span></header>
+    {% include "quiz/_tally.html" with cells=d.cells label="Results for "|add:d.domain.name %}
+  </div>
+{% endfor %}
+<p class="muted small">Green is right, red is wrong, an outline is unanswered.</p>
+
+{% if missed_rows %}
+<h2 class="section-title">To review ({{ missed_rows|length }})</h2>
+{% for r in missed_rows %}{% include "quiz/_result_row.html" %}{% endfor %}
+{% endif %}
+{% if right_rows %}
+<h2 class="section-title">Answered right ({{ right_rows|length }})</h2>
+{% for r in right_rows %}{% include "quiz/_result_row.html" %}{% endfor %}
+{% endif %}
+{% endblock %}
