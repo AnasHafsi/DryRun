@@ -1,10 +1,13 @@
 # syntax=docker/dockerfile:1
-FROM golang:1 AS build
+FROM --platform=$BUILDPLATFORM golang:1 AS build
+ARG TARGETOS
+ARG TARGETARCH
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /dryrun . \
+# cross-compiled on the build machine, so no emulation is needed for arm64
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /dryrun . \
     && mkdir -p /rootfs/data /rootfs/tmp && chown 1000:1000 /rootfs/data && chmod 1777 /rootfs/tmp
 
 FROM scratch
