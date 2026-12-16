@@ -1,0 +1,41 @@
+{{define "content"}}
+<div class="col">
+<a class="crumb" href="/admin/questions/">‹ Questions</a>
+<h1>{{if .Form.ID}}Edit question{{else}}New question{{end}}</h1>
+{{if .Saved}}<p class="notice" role="status">Saved.</p>{{end}}
+{{if .Error}}<p class="notice errors" role="alert">{{.Error}}</p>{{end}}
+<form method="post" action="{{if .Form.ID}}/admin/questions/{{.Form.ID}}/{{else}}/admin/questions/new/{{end}}" class="form">
+  {{if not .Form.ID}}<label class="field">Key <input name="key" value="{{.Form.Key}}" required autocapitalize="none"><small>A short unique name, for example <code>vpc-peering</code>.</small></label>{{else}}
+  <p class="muted small">Key: <code>{{.Form.Key}}</code></p>{{end}}
+  <label class="field">Question <textarea name="text" required>{{.Form.Text}}</textarea></label>
+  <label class="field">Topic area <select name="domain" required>
+    <option value="">Choose…</option>
+    {{range .Domains}}<option value="{{.ID}}"{{if eq .ID $.Form.DomainID}} selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+  <label class="field">Topic <select name="task">
+    <option value="">None</option>
+    {{range .Tasks}}<option value="{{.ID}}"{{if eq .ID $.Form.TaskID}} selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+  <label class="field">Explanation <textarea name="explanation" required>{{.Form.Expl}}</textarea></label>
+  <label class="field">Source <input name="source_url" type="url" value="{{.Form.SourceURL}}" required><small>The documentation page the answer comes from.</small></label>
+
+  <div>
+    <h2 class="section-title" style="margin-top:.4rem">Choices</h2>
+    <p class="muted small">Tick every right answer. Leave a text empty to skip it. Tick “Remove” to delete one.</p>
+    {{range .Form.Choices}}
+    <div class="edit-choice">
+      <input type="hidden" name="choice_id_{{.I}}" value="{{if .ID}}{{.ID}}{{end}}">
+      <input type="text" name="choice_text_{{.I}}" value="{{.Text}}" placeholder="Choice {{add .I 1}}" aria-label="Choice {{add .I 1}}">
+      <textarea name="choice_why_{{.I}}" placeholder="Why it is right or wrong" aria-label="Why choice {{add .I 1}} is right or wrong">{{.Why}}</textarea>
+      <div style="display:flex;gap:1.2rem;flex-wrap:wrap">
+        <label class="check"><input type="checkbox" name="correct" value="{{.I}}"{{if .Correct}} checked{{end}}> Right answer</label>
+        {{if .ID}}<label class="check"><input type="checkbox" name="delete" value="{{.I}}"> Remove</label>{{end}}
+      </div>
+    </div>
+    {{end}}
+  </div>
+
+  <label class="check"><input type="checkbox" name="reviewed" value="1"{{if .Form.Reviewed}} checked{{end}}> Reviewed by a person</label>
+  <label class="check"><input type="checkbox" name="active" value="1"{{if .Form.Active}} checked{{end}}> Show to learners</label>
+  <button class="btn">Save question</button>
+</form>
+</div>
+{{end}}

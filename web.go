@@ -107,6 +107,7 @@ func (a *App) funcs() template.FuncMap {
 			}
 			return "/static/" + p
 		},
+		"deref":    func(t *time.Time) time.Time { return *t },
 		"when":     func(t time.Time) string { return t.In(a.cfg.Location).Format("2 Jan, 15:04") },
 		"selected": func(m map[int64]bool, id int64) bool { return m[id] },
 	}

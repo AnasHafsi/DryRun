@@ -1,0 +1,11 @@
+{{define "content"}}
+<div class="col">
+<h1>Admin</h1>
+<div class="actions" style="margin-top:1.4rem">
+  <a class="row" href="/admin/users/"><b>People</b><span>{{.Users}} accounts. Add people, reset passwords.</span></a>
+  <a class="row" href="/admin/questions/"><b>Questions</b><span>{{.Questions}} questions, {{.Unreviewed}} not reviewed yet.</span></a>
+  <a class="row" href="/admin/questions/?reviewed=no"><b>Review queue</b><span>Questions still carrying the “Not reviewed yet” flag.</span></a>
+  <a class="row" href="/admin/questions/new/"><b>Add a question</b><span>Write one by hand.</span></a>
+</div>
+</div>
+{{end}}

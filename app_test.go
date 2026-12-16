@@ -612,7 +612,10 @@ func TestBootstrapCreatesAdminOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	a, _ := newApp(cfg, db)
+	a, err := newApp(cfg, db)
+	if err != nil {
+		t.Fatal(err)
+	}
 	t.Setenv("ADMIN_PASSWORD", "first-run-pass")
 	if err := a.bootstrap(); err != nil {
 		t.Fatal(err)

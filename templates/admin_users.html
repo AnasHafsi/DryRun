@@ -1,0 +1,38 @@
+{{define "content"}}
+<div class="col">
+<a class="crumb" href="/admin/">‹ Admin</a>
+<h1>People</h1>
+{{if .Error}}<p class="notice errors" role="alert">{{.Error}}</p>{{end}}
+{{if .Notice}}<div class="notice" role="status">{{.Notice}}{{if .Secret}}<code>{{.Secret}}</code>{{end}}</div>{{end}}
+
+<h2 class="section-title">Add a person</h2>
+<form method="post" action="/admin/users/" class="form" style="margin-top:.4rem">
+  <label class="field">Username <input name="username" value="{{.FormName}}" autocapitalize="none" autocomplete="off" required></label>
+  <label class="field">Password <input name="password" type="text" autocomplete="off" placeholder="Leave empty to generate one">
+    <small>At least 8 characters, and not only digits.</small></label>
+  <label class="check"><input type="checkbox" name="staff" value="1"> Can use this admin area</label>
+  <button class="btn">Add person</button>
+</form>
+
+<h2 class="section-title">Everyone</h2>
+{{range .People}}
+<div class="person">
+  <header>
+    <strong>{{.Username}}</strong>
+    <span class="muted small">{{if .IsStaff}}Admin{{end}}{{if and .IsStaff (not .IsActive)}}, {{end}}{{if not .IsActive}}Disabled{{end}}</span>
+  </header>
+  <span class="muted small">{{.Answers}} answers{{if .Last}}, last on {{when (deref .Last)}}{{end}}</span>
+  <div class="person-actions">
+    <form method="post" action="/admin/users/{{.ID}}/">
+      <input type="hidden" name="action" value="password">
+      <input name="password" type="text" autocomplete="off" placeholder="New password" aria-label="New password for {{.Username}}">
+      <button class="mini">Reset password</button>
+    </form>
+    <form method="post" action="/admin/users/{{.ID}}/"><input type="hidden" name="action" value="staff"><button class="mini">{{if .IsStaff}}Remove admin{{else}}Make admin{{end}}</button></form>
+    <form method="post" action="/admin/users/{{.ID}}/"><input type="hidden" name="action" value="active"><button class="mini">{{if .IsActive}}Disable{{else}}Enable{{end}}</button></form>
+    <form method="post" action="/admin/users/{{.ID}}/" data-confirm="Delete {{.Username}} and all their answers?"><input type="hidden" name="action" value="delete"><button class="mini danger">Delete</button></form>
+  </div>
+</div>
+{{end}}
+</div>
+{{end}}

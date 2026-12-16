@@ -1,0 +1,55 @@
+{{define "content"}}
+<div class="col">
+<a class="crumb" href="/admin/">‹ Admin</a>
+<h1>Questions</h1>
+{{if .Done}}{{if ne .Done "0"}}<p class="notice" role="status">Updated {{.Done}} {{if eq .Done "1"}}question{{else}}questions{{end}}.</p>{{end}}{{end}}
+<form method="get" action="/admin/questions/" class="bar">
+  <input type="search" name="q" value="{{.F.q}}" placeholder="Search text or key" aria-label="Search">
+  <select name="reviewed" aria-label="Reviewed">
+    <option value="">Reviewed or not</option>
+    <option value="no"{{if eq .F.reviewed "no"}} selected{{end}}>Not reviewed yet</option>
+    <option value="yes"{{if eq .F.reviewed "yes"}} selected{{end}}>Reviewed</option>
+  </select>
+  <select name="active" aria-label="Active">
+    <option value="">Active or not</option>
+    <option value="yes"{{if eq .F.active "yes"}} selected{{end}}>Active</option>
+    <option value="no"{{if eq .F.active "no"}} selected{{end}}>Hidden</option>
+  </select>
+  <div class="pair">
+    <select name="domain" aria-label="Topic area"><option value="">Any topic area</option>
+      {{range .Domains}}<option value="{{.ID}}"{{if eq (printf "%d" .ID) $.F.domain}} selected{{end}}>{{.Label}}</option>{{end}}</select>
+    <select name="task" aria-label="Topic"><option value="">Any topic</option>
+      {{range .Tasks}}<option value="{{.ID}}"{{if eq (printf "%d" .ID) $.F.task}} selected{{end}}>{{.Label}}</option>{{end}}</select>
+  </div>
+  <button class="mini">Filter</button>
+</form>
+<p class="muted small">{{.Total}} {{if eq .Total 1}}question{{else}}questions{{end}}. <a href="/admin/questions/new/">Add one</a></p>
+
+<form method="post" action="/admin/questions/">
+  <input type="hidden" name="back" value="{{.Here}}">
+  <div class="bulk">
+    <select name="action" aria-label="Action for the ticked questions">
+      <option value="mark_reviewed">Mark as reviewed</option>
+      <option value="mark_unreviewed">Mark as not reviewed</option>
+      <option value="activate">Show to learners</option>
+      <option value="deactivate">Hide from learners</option>
+    </select>
+    <button class="mini">Apply to ticked</button>
+  </div>
+  {{range .Rows}}
+  <div class="qrow">
+    <input type="checkbox" name="id" value="{{.ID}}" aria-label="Select question {{.ID}}">
+    <div><a href="/admin/questions/{{.ID}}/">{{.Text}}</a>
+      <span class="meta-line">{{if .Task}}Topic {{.Task}}{{else}}Area {{.Domain}}, no topic{{end}}{{if not .Reviewed}}, not reviewed yet{{end}}{{if not .Active}}, hidden{{end}}</span></div>
+  </div>
+  {{else}}<p class="muted">No questions match.</p>{{end}}
+</form>
+{{if gt .Pages 1}}
+<div class="pager">
+  {{if gt .Page 1}}<a href="{{.PrevURL}}">‹ Previous</a>{{else}}<span></span>{{end}}
+  <span>Page {{.Page}} of {{.Pages}}</span>
+  {{if lt .Page .Pages}}<a href="{{.NextURL}}">Next ›</a>{{else}}<span></span>{{end}}
+</div>
+{{end}}
+</div>
+{{end}}
