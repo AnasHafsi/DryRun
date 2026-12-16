@@ -26,6 +26,8 @@ Usage: dryrun [command]
   serve                       start the web server (default)
   import [--update]           load question packs into the database
   backup [--keep N]           copy the database into DATA_DIR/backups
+  import-django FILE          copy people, answers and edits from the Python version's database
+  unlock                      clear login lockouts
   user add NAME [--staff] [--password P]
   user passwd NAME [--password P]
   user list
@@ -77,6 +79,20 @@ func main() {
 			log.Fatal(err)
 		}
 		fmt.Println("backup written to", p)
+	case "unlock":
+		if _, err := a.db.Exec(`DELETE FROM login_failures`); err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println("login lockouts cleared")
+	case "import-django":
+		if len(args) != 1 {
+			log.Fatal("usage: dryrun import-django PATH-TO-db.sqlite3")
+		}
+		report, err := a.importDjango(args[0])
+		fmt.Print(report)
+		if err != nil {
+			log.Fatal(err)
+		}
 	case "user":
 		a.userCommand(args)
 	default:

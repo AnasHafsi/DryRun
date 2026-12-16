@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"time"
@@ -26,8 +27,8 @@ func itoa(n int64) string { return strconv.FormatInt(n, 10) }
 
 const (
 	argonTime    = 2
-	argonMemory  = 64 * 1024
-	argonThreads = 2
+	argonMemory  = 19 * 1024 // 19 MiB, the OWASP minimum for argon2id with t=2, p=1
+	argonThreads = 1
 )
 
 func hashPassword(password string) (string, error) {
@@ -36,6 +37,7 @@ func hashPassword(password string) (string, error) {
 		return "", err
 	}
 	key := argon2.IDKey([]byte(password), salt, argonTime, argonMemory, argonThreads, 32)
+	defer freeMemory()
 	return fmt.Sprintf("argon2id$%d$%d$%d$%s$%s", argonTime, argonMemory, argonThreads,
 		base64.RawStdEncoding.EncodeToString(salt), base64.RawStdEncoding.EncodeToString(key)), nil
 }
@@ -55,6 +57,7 @@ func checkPassword(password, encoded string) (ok, upgrade bool) {
 			return false, false
 		}
 		got := argon2.IDKey([]byte(password), salt, uint32(t), uint32(m), uint8(p), uint32(len(want)))
+		defer freeMemory()
 		return subtle.ConstantTimeCompare(got, want) == 1, false
 	case len(parts) == 4 && parts[0] == "pbkdf2_sha256":
 		iter, err := strconv.Atoi(parts[1])
@@ -303,8 +306,13 @@ func (a *App) saveSession(w http.ResponseWriter, s *Session) {
 	s.dirty = false
 }
 
+// freeMemory hands memory used by password hashing back to the system.
+func freeMemory() { debug.FreeOSMemory() }
+
 func (a *App) cleanup() {
 	now := time.Now()
 	a.db.Exec(`DELETE FROM sessions WHERE expires < ?`, now.Unix())
 	a.db.Exec(`DELETE FROM login_failures WHERE at < ?`, now.Add(-failureWindow).Unix())
 }
+
+func parseInt(s string) (int64, error) { return strconv.ParseInt(s, 10, 64) }

@@ -3,3 +3,4 @@ data/
 *.db-*
 dryrun
 .cache/
+.cache-bin/

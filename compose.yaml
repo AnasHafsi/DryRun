@@ -1,0 +1,19 @@
+# Start with: docker compose up -d
+# Then read the first admin password with: docker compose logs dryrun
+services:
+  dryrun:
+    image: ghcr.io/anashafsi/dryrun:latest
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    volumes:
+      - dryrun-data:/data
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TIME_ZONE: ${TIME_ZONE:-Europe/Paris}
+
+volumes:
+  dryrun-data:
