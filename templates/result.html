@@ -1,0 +1,30 @@
+{{define "content"}}
+<div class="split">
+  <div class="split-aside">
+    <a class="crumb" href="/c/{{.Exam.Cert.Slug}}/">‹ {{.Exam.Cert.Name}}</a>
+    <h1>{{.Score}} of {{.Total}} right</h1>
+    <p class="{{if .Passed}}good{{else}}bad{{end}}" style="font-weight:650;margin-bottom:.4rem">{{.Percent}}%, {{if .Passed}}above{{else}}below{{end}} the {{.Exam.Cert.PassPercent}}% practice target.</p>
+    <p class="muted">The real exam uses a scaled score, so treat this as an indication.</p>
+
+    <h2 class="section-title">By topic</h2>
+    {{range .Domains}}
+      <div class="domain">
+        <header><strong>{{.Domain.Name}}</strong><span class="muted">{{.Right}} of {{.Total}}</span></header>
+        {{template "_tally.html" dict "Cells" .Cells "Extra" "" "Label" (print "Results for " .Domain.Name)}}
+      </div>
+    {{end}}
+    <p class="muted small">Green is right, red is wrong, an outline is unanswered.</p>
+  </div>
+
+  <div>
+    {{if .MissedRows}}
+    <h2 class="section-title">To review ({{len .MissedRows}})</h2>
+    {{range .MissedRows}}{{template "_result_row.html" dict "Row" . "Staff" $.Staff}}{{end}}
+    {{end}}
+    {{if .RightRows}}
+    <h2 class="section-title">Answered right ({{len .RightRows}})</h2>
+    {{range .RightRows}}{{template "_result_row.html" dict "Row" . "Staff" $.Staff}}{{end}}
+    {{end}}
+  </div>
+</div>
+{{end}}

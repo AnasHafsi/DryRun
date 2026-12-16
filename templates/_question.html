@@ -1,0 +1,41 @@
+{{if .Done}}
+  {{template "_tally.html" dict "Cells" .Steps "Extra" "round" "Label" "Round results"}}
+  <h1>{{.Right}} of {{.Size}} right</h1>
+  <p class="muted">{{if .Mistakes}}Questions you get right leave your mistakes list.{{else if eq .Right .Size}}A clean round.{{else}}The ones you missed will come up more often.{{end}}</p>
+  <div class="actions">
+    <a class="row primary" href="/c/{{.Cert.Slug}}/practice/?round=1&amp;new=1{{if .Domain}}&amp;domain={{.Domain.Number}}{{end}}{{if .Mistakes}}&amp;mistakes=1{{end}}"><b>{{if .Mistakes}}Review more mistakes{{else}}Another round{{end}}</b><span>5 more questions</span></a>
+    <a class="row" href="/c/{{.Cert.Slug}}/"><b>See your progress</b><span>Right, missed and new by topic</span></a>
+  </div>
+{{else if .Question}}
+  {{if .InRound}}{{template "_tally.html" dict "Cells" .Steps "Extra" "round swap-in" "Label" "Round progress"}}{{end}}
+  <form class="swap-in" hx-post="/q/{{.Question.ID}}/answer/" hx-target="#card" hx-swap="innerHTML show:window:top" hx-disabled-elt="find button.btn">
+    <h1 class="sr-only" tabindex="-1" data-focus>{{if .InRound}}Question {{.Position}} of {{.Size}}{{else}}Practice question{{end}}</h1>
+    {{if not .Question.Reviewed}}<p class="flag-row">{{template "_flag.html"}}</p>{{end}}
+    <p class="q" id="q-{{.Question.ID}}">{{.Question.Text}}</p>
+    {{if gt .Multi 1}}<p class="hint" id="h-{{.Question.ID}}">Choose {{.Multi}} answers.</p>{{end}}
+    <div class="choices{{if gt .Multi 1}} multi{{end}}" role="{{if gt .Multi 1}}group{{else}}radiogroup{{end}}" aria-labelledby="q-{{.Question.ID}}"{{if gt .Multi 1}} aria-describedby="h-{{.Question.ID}}"{{end}}>
+    {{range .Choices}}
+      <label class="choice">
+        <input type="{{if gt $.Multi 1}}checkbox{{else}}radio{{end}}" name="choice" value="{{.ID}}">
+        <span class="mark" aria-hidden="true"></span>
+        <span class="choice-text">{{.Text}}</span>
+      </label>
+    {{end}}
+    </div>
+    <input type="hidden" name="seed" value="{{.Seed}}">
+    <input type="hidden" name="round" value="{{if .InRound}}1{{end}}">
+    <input type="hidden" name="domain" value="{{if .Domain}}{{.Domain.Number}}{{end}}">
+    <input type="hidden" name="mistakes" value="{{if .Mistakes}}1{{end}}">
+    <p class="keys">Press <kbd>A</kbd> to <kbd>D</kbd> to choose, <kbd>Enter</kbd> to check.</p>
+    <p class="errors form-msg" role="alert" hidden></p>
+    <div class="dock"><button class="btn" disabled data-needs-choice>Check answer</button></div>
+  </form>
+{{else if .Mistakes}}
+  <h1>Nothing to fix</h1>
+  <p class="muted">Everything you've answered is currently right. Questions you get wrong will appear here.</p>
+  <a class="btn" href="/c/{{.Cert.Slug}}/">Back to {{.Cert.Code}}</a>
+{{else}}
+  <h1>No questions here yet</h1>
+  <p class="muted">Pick another topic, or add questions in the admin.</p>
+  <a class="btn" href="/c/{{.Cert.Slug}}/">Back to {{.Cert.Code}}</a>
+{{end}}

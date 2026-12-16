@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1522">
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false}'>
+  <title>{{block "title" .}}{{.AppName}}{{end}}</title>
+  <script>
+    // apply the saved theme before first paint to avoid a flash
+    try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="{{static "icon-192.png"}}">
+  <link rel="apple-touch-icon" href="{{static "icon-192.png"}}">
+  <link rel="preload" href="{{static "fonts/bricolage-grotesque-latin-wght-normal.woff2"}}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{static "fonts/literata-latin-wght-normal.woff2"}}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{static "app.css"}}">
+  <script src="{{static "htmx.min.js"}}" defer></script>
+  <script src="{{static "app.js"}}" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="wordmark" href="/">{{.AppName}}</a>
+    <div class="tools">
+      <button id="theme" type="button" aria-label="Switch between light and dark mode"></button>
+      {{if .User}}
+      <details class="menu">
+        <summary aria-label="Account menu">{{.Initial}}</summary>
+        <div class="menu-panel">
+          <span class="who muted small">{{.User.Username}}</span>
+          {{if .Staff}}<a href="/admin/">Admin</a>{{end}}
+          <a href="/password/">Change password</a>
+          <form method="post" action="/logout/"><button>Log out</button></form>
+        </div>
+      </details>
+      {{end}}
+    </div>
+  </header>
+  <main class="page">{{block "content" .}}{{end}}</main>
+</body>
+</html>

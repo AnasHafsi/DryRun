@@ -1,7 +1,0 @@
-{% extends "quiz/base.html" %}
-{% block content %}
-<div class="col col-fill">
-  <a class="crumb" href="{% url 'certification' cert.slug %}">‹ {{ cert.name }}{% if domain %}, {{ domain.name }}{% endif %}</a>
-  <div id="card">{% include "quiz/_question.html" %}</div>
-</div>
-{% endblock %}

@@ -1,0 +1,17 @@
+<div class="diff">
+{{range $i, $c := .Choices}}
+  <div class="line{{if $c.Correct}} add{{else if index $.Selected $c.ID}} del{{end}}" style="--i: {{$i}}">
+    <span class="gutter" aria-hidden="true">{{if $c.Correct}}+{{else if index $.Selected $c.ID}}−{{end}}</span>
+    <span>
+      {{$c.Text}}{{if index $.Selected $c.ID}}<span class="tag">{{if $c.Correct}}you chose this, right{{else}}you chose this, wrong{{end}}</span>{{else if $c.Correct}}<span class="tag">right answer</span>{{end}}
+      {{if $c.Why}}<span class="why">{{$c.Why}}</span>{{end}}
+    </span>
+  </div>
+{{end}}
+</div>
+<p class="explain">{{.Question.Explanation}}</p>
+{{if not .Question.Reviewed}}<p class="flag-row">{{template "_flag.html"}} <span class="muted small">No person has checked this answer yet, so check the AWS documentation if it surprises you.</span></p>{{end}}
+<p class="meta">
+  {{if .Question.Task}}Topic {{.Question.Task.Code}}, {{lower .Question.Task.Title}}. {{end}}<a href="{{.Question.SourceURL}}" target="_blank" rel="noopener">AWS documentation</a>
+  {{if .Staff}} <a href="/admin/questions/{{.Question.ID}}/">Edit question</a>{{end}}
+</p>

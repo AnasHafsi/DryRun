@@ -1,0 +1,7 @@
+{{with .Row}}<details class="rev">
+  <summary>
+    <span class="gutter {{if .OK}}good{{else}}bad{{end}}" aria-hidden="true">{{if .OK}}+{{else}}−{{end}}</span>
+    <span><span class="sr-only">{{if .OK}}Right. {{else if .Skipped}}Unanswered. {{else}}Wrong. {{end}}</span>{{.Question.Text}}{{if .Skipped}} <span class="muted">Not answered.</span>{{end}}</span>
+  </summary>
+  <div>{{template "_review.html" dict "Question" .Question "Choices" .Choices "Selected" .Selected "Staff" $.Staff}}</div>
+</details>{{end}}

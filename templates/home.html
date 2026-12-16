@@ -1,0 +1,15 @@
+{{define "content"}}
+<div class="col">
+<h1>Practice</h1>
+<div class="actions" style="margin-top:1.4rem">
+{{range .Certs}}
+  <a class="row" href="/c/{{.Slug}}/">
+    <b>{{.Name}}</b>
+    <span>Exam {{.Code}}, {{.Total}} questions</span>
+  </a>
+{{else}}
+  <p>No question packs yet. Run <code>dryrun import</code>.</p>
+{{end}}
+</div>
+</div>
+{{end}}

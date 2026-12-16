@@ -1,0 +1,40 @@
+{{define "content"}}
+<div class="split">
+  <div class="split-aside">
+    <a class="crumb" href="/">‹ All certificates</a>
+    <h1>{{.Cert.Name}}</h1>
+    <p class="muted">Exam {{.Cert.Code}}: {{.Cert.ExamQuestions}} questions in {{.Cert.ExamMinutes}} minutes.</p>
+
+    <div class="actions">
+      <a class="row primary" href="/c/{{.Cert.Slug}}/practice/?round=1&amp;new=1"><b>Quick round</b><span>5 questions, about 3 minutes</span></a>
+      {{if .Missed}}<a class="row" href="/c/{{.Cert.Slug}}/practice/?round=1&amp;new=1&amp;mistakes=1"><b>Review my mistakes</b><span>{{.Missed}} to fix, 5 at a time</span></a>{{end}}
+      <a class="row" href="/c/{{.Cert.Slug}}/practice/"><b>Keep practising</b><span>One question after another, no end</span></a>
+      <form method="post" action="/c/{{.Cert.Slug}}/exam/">
+        <button class="row"><b>Mock exam</b><span>Timed, with the real exam's topic mix</span></button>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <h2 class="section-title">Topics</h2>
+    {{range .Stats}}
+      <a class="domain" href="/c/{{$.Cert.Slug}}/practice/?domain={{.Domain.Number}}">
+        <header><strong>{{.Domain.Name}}</strong><span class="go">Practise</span></header>
+        {{template "_tally.html" dict "Cells" .Cells "Extra" "" "Label" .Label}}
+        <span class="muted small">{{.Known}} right, {{.Missed}} missed, {{.New}} new. {{.Domain.Weight}}% of the exam.</span>
+      </a>
+    {{end}}
+
+    {{if .Exams}}
+      <h2 class="section-title">Mock exams</h2>
+      {{range .Exams}}
+        <a class="domain" href="/exam/{{.ID}}/">
+          <header><strong>{{when .Started}}</strong>
+            <span class="muted">{{if .Finished}}{{.Score}} of {{len .QuestionIDs}} right{{else}}In progress{{end}}</span></header>
+        </a>
+      {{end}}
+    {{end}}
+    {{if .Staff}}<p class="small link-row"><a href="/c/{{.Cert.Slug}}/coverage/">Question coverage</a></p>{{end}}
+  </div>
+</div>
+{{end}}

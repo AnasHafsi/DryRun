@@ -1,0 +1,13 @@
+{{define "content"}}
+<div class="col">
+<h1>Log in</h1>
+<p class="muted">Practice questions for cloud and DevOps certificates.</p>
+<form method="post" action="/login/" class="form">
+  {{if .Failed}}<p class="errors">That username and password don't match. Check both and try again.</p>{{end}}
+  <label class="field">Username <input name="username" autocomplete="username" autocapitalize="none" required></label>
+  <label class="field">Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <input type="hidden" name="next" value="{{.Next}}">
+  <button class="btn">Log in</button>
+</form>
+</div>
+{{end}}

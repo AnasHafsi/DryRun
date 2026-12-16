@@ -1,0 +1,9 @@
+{{if .Steps}}{{template "_tally.html" dict "Cells" .Steps "Extra" "round" "Label" "Round progress"}}{{end}}
+<h1 class="verdict {{if .Correct}}good{{else}}bad{{end}}" tabindex="-1" data-focus>{{if .Correct}}Correct{{else}}Not quite{{end}}</h1>
+{{if not .Correct}}<p class="legend"><b>+</b> is the right answer, <b>−</b> is what you chose.</p>{{else}}<p class="legend">&nbsp;</p>{{end}}
+<p class="q">{{.Question.Text}}</p>
+{{template "_review.html" dict "Question" .Question "Choices" .Choices "Selected" .Selected "Staff" .Staff}}
+<p class="keys">Press <kbd>Enter</kbd> for the next question.</p>
+<div class="dock">
+  <button class="btn" hx-target="#card" hx-swap="innerHTML show:window:top" hx-get="/c/{{.Cert.Slug}}/practice/?{{.NextQS}}">Next question</button>
+</div>

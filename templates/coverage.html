@@ -1,0 +1,14 @@
+{{define "content"}}
+<div class="col">
+<a class="crumb" href="/c/{{.Cert.Slug}}/">‹ {{.Cert.Name}}</a>
+<h1>Question coverage</h1>
+<p class="muted">{{.Bank}} active questions by exam guide topic. Topics with fewer than 3 are marked in red.</p>
+{{range .Groups}}
+  <h2 class="section-title">{{.Domain.Name}} <span class="muted">{{.Domain.Weight}}% of the exam</span></h2>
+  {{range .Tasks}}
+    <div class="cov"><span>{{.Code}} {{.Title}}</span><strong class="{{if lt .Total 3}}bad{{end}}">{{.Total}}</strong></div>
+  {{end}}
+{{end}}
+{{if .Untagged}}<p class="muted">{{.Untagged}} questions have no topic yet.</p>{{end}}
+</div>
+{{end}}

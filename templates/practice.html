@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="col col-fill">
+  <a class="crumb" href="/c/{{.Cert.Slug}}/">‹ {{.Cert.Name}}{{if .Domain}}, {{.Domain.Name}}{{end}}</a>
+  <div id="card">{{template "_question.html" .}}</div>
+</div>
+{{end}}

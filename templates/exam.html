@@ -1,0 +1,38 @@
+{{define "content"}}
+<div class="exam-grid">
+  <div class="exam-main">
+    <div class="exam-head"><span>Question {{.N}} of {{.Total}}</span><span id="timer" data-seconds="{{.SecondsLeft}}"></span></div>
+    <form id="exam-form" method="post" action="/exam/{{.Exam.ID}}/?n={{.N}}">
+      <h1 class="sr-only">Question {{.N}} of {{.Total}}</h1>
+      <p class="q" id="q-{{.Question.ID}}">{{.Question.Text}}</p>
+      {{if gt .Multi 1}}<p class="hint" id="h-{{.Question.ID}}">Choose {{.Multi}} answers.</p>{{end}}
+      <div class="choices{{if gt .Multi 1}} multi{{end}}" role="{{if gt .Multi 1}}group{{else}}radiogroup{{end}}" aria-labelledby="q-{{.Question.ID}}"{{if gt .Multi 1}} aria-describedby="h-{{.Question.ID}}"{{end}}>
+      {{range .Choices}}
+        <label class="choice">
+          <input type="{{if gt $.Multi 1}}checkbox{{else}}radio{{end}}" name="choice" value="{{.ID}}"{{if index $.Selected .ID}} checked{{end}}>
+          <span class="mark" aria-hidden="true"></span>
+          <span class="choice-text">{{.Text}}</span>
+        </label>
+      {{end}}
+      </div>
+      <p class="keys">Press <kbd>A</kbd> to <kbd>D</kbd> to choose, <kbd>Enter</kbd> for the next question.</p>
+      <div class="dock">
+        {{if gt .N 1}}<button class="btn quiet" name="goto" value="{{add .N -1}}">Back</button>{{end}}
+        {{if lt .N .Total}}<button class="btn" name="goto" value="{{add .N 1}}">Next question</button>
+        {{else}}<button class="btn" name="goto" value="0">Save answer</button>{{end}}
+      </div>
+    </form>
+  </div>
+
+  <aside class="exam-map">
+    <h2 id="overview" style="margin-top:2rem">{{.Answered}} of {{.Total}} answered</h2>
+    <div class="map">
+      {{range .Grid}}<button form="exam-form" name="goto" value="{{.I}}" aria-label="Question {{.I}}{{if .Done}}, answered{{end}}" class="cell{{if .Done}} done{{end}}{{if eq .I $.N}} current{{end}}">{{.I}}</button>{{end}}
+    </div>
+    <form method="post" action="/exam/{{.Exam.ID}}/finish/" class="finish" data-confirm="Finish the exam? Unanswered questions count as wrong.">
+      <button class="btn quiet">Finish exam</button>
+    </form>
+    <p class="muted small">An answer is saved when you move to another question.</p>
+  </aside>
+</div>
+{{end}}
