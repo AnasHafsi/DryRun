@@ -319,3 +319,21 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
   .rev::details-content { block-size: 0; overflow: clip; transition: block-size .26s ease-out, content-visibility .26s allow-discrete; }
   .rev[open]::details-content { block-size: auto; }
 }
+
+/* ---- dark mode switch ---- */
+.tools #theme { width: 3.6rem; height: 2.75rem; border: 0; border-radius: 999px; background: none; padding: 0; }
+.track { position: relative; display: block; width: 3.1rem; height: 1.7rem; border-radius: 999px; background: var(--rule);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 14%, transparent); }
+.track svg { position: absolute; top: 50%; translate: 0 -50%; color: var(--muted); }
+.track .sun { left: .4rem; } .track .moon { right: .4rem; }
+.thumb { position: absolute; top: .2rem; left: .2rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+#theme[aria-checked=true] .track { background: var(--accent); }
+#theme[aria-checked=true] .track svg { color: var(--on-accent); }
+#theme[aria-checked=true] .thumb { translate: 1.4rem 0; background: var(--bg); }
+#theme:focus-visible { outline-offset: 0; border-radius: 999px; }
+@media (prefers-reduced-motion: no-preference) {
+  .thumb { transition: translate .2s cubic-bezier(.3, .8, .3, 1); }
+  .track { transition: background-color .2s; }
+}
+@media (prefers-contrast: more) { .track { box-shadow: inset 0 0 0 2px var(--ink); } }

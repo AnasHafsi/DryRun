@@ -757,3 +757,11 @@ func TestTransitionsRespectReducedMotion(t *testing.T) {
 		t.Fatal("the reduced-motion overrides are missing")
 	}
 }
+
+func TestThemeButtonIsASwitch(t *testing.T) {
+	e := newEnv(t)
+	_, body := e.get("/login/")
+	contains(t, body, `id="theme"`)
+	contains(t, body, `role="switch"`)
+	contains(t, body, `aria-checked="false"`)
+}

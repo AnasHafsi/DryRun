@@ -5,8 +5,7 @@ if (themeButton) {
   const current = () => root.dataset.theme || (systemDark.matches ? "dark" : "light");
   const show = () => {
     const dark = current() === "dark";
-    themeButton.textContent = dark ? "☀" : "☾";
-    themeButton.title = dark ? "Switch to light mode" : "Switch to dark mode";
+    themeButton.setAttribute("aria-checked", dark ? "true" : "false");
     document.querySelector('meta[name="theme-color"]').content = dark ? "#0d1522" : "#f4f6f9";
   };
   themeButton.addEventListener("click", () => {
