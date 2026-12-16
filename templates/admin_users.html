@@ -21,7 +21,7 @@
     <strong>{{.Username}}</strong>
     <span class="muted small">{{if .IsStaff}}Admin{{end}}{{if and .IsStaff (not .IsActive)}}, {{end}}{{if not .IsActive}}Disabled{{end}}</span>
   </header>
-  <span class="muted small">{{.Answers}} answers{{if .Last}}, last on {{when (deref .Last)}}{{end}}</span>
+  <span class="muted small">{{.Answers}} {{plural .Answers "answer" "answers"}}{{if .Last}}, last on {{when (deref .Last)}}{{end}}</span>
   <div class="person-actions">
     <form method="post" action="/admin/users/{{.ID}}/">
       <input type="hidden" name="action" value="password">

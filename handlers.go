@@ -93,13 +93,42 @@ func (a *App) passwordDone(w http.ResponseWriter, r *http.Request, c *Ctx) {
 
 // ---- progress -----------------------------------------------------------
 
+type CertCard struct {
+	Cert    Cert
+	Known   int
+	Percent int
+}
+
 func (a *App) home(w http.ResponseWriter, r *http.Request, c *Ctx) {
 	certs, err := a.listCerts()
 	if err != nil {
 		a.serverError(w, err)
 		return
 	}
-	c.render(w, 200, "home.html", map[string]any{"Certs": certs})
+	var cards []CertCard
+	for _, cert := range certs {
+		card := CertCard{Cert: cert}
+		qs, err := a.activeQuestions(cert.ID, 0)
+		if err != nil {
+			a.serverError(w, err)
+			return
+		}
+		last, err := a.lastResults(c.User.ID, qs)
+		if err != nil {
+			a.serverError(w, err)
+			return
+		}
+		for _, ok := range last {
+			if ok {
+				card.Known++
+			}
+		}
+		if cert.Total > 0 {
+			card.Percent = int(math.Round(100 * float64(card.Known) / float64(cert.Total)))
+		}
+		cards = append(cards, card)
+	}
+	c.render(w, 200, "home.html", map[string]any{"Cards": cards})
 }
 
 type DomainStat struct {

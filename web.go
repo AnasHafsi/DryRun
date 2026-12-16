@@ -99,6 +99,7 @@ func (a *App) funcs() template.FuncMap {
 			}
 			return m
 		},
+		"sub":   func(a, b int) int { return a - b },
 		"add":   func(a, b int) int { return a + b },
 		"lower": strings.ToLower,
 		"static": func(p string) string {
@@ -106,6 +107,12 @@ func (a *App) funcs() template.FuncMap {
 				return "/static/" + p + "?v=" + h
 			}
 			return "/static/" + p
+		},
+		"plural": func(n int, one, many string) string {
+			if n == 1 {
+				return one
+			}
+			return many
 		},
 		"deref":    func(t *time.Time) time.Time { return *t },
 		"when":     func(t time.Time) string { return t.In(a.cfg.Location).Format("2 Jan, 15:04") },

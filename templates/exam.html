@@ -1,7 +1,8 @@
 {{define "content"}}
 <div class="exam-grid">
   <div class="exam-main">
-    <div class="exam-head"><span>Question {{.N}} of {{.Total}}</span><span id="timer" data-seconds="{{.SecondsLeft}}"></span></div>
+    <div class="exam-head"><span>Question {{.N}} of {{.Total}}</span><span id="timer" role="timer" data-seconds="{{.SecondsLeft}}"></span></div>
+    <p class="sr-only" id="timer-alert" role="status" aria-live="polite"></p>
     <form id="exam-form" method="post" action="/exam/{{.Exam.ID}}/?n={{.N}}">
       <h1 class="sr-only">Question {{.N}} of {{.Total}}</h1>
       <p class="q" id="q-{{.Question.ID}}">{{.Question.Text}}</p>
@@ -26,10 +27,11 @@
 
   <aside class="exam-map">
     <h2 id="overview" style="margin-top:2rem">{{.Answered}} of {{.Total}} answered</h2>
+    <p class="legend-map muted small"><i class="swatch done"></i> answered <i class="swatch current"></i> this question</p>
     <div class="map">
-      {{range .Grid}}<button form="exam-form" name="goto" value="{{.I}}" aria-label="Question {{.I}}{{if .Done}}, answered{{end}}" class="cell{{if .Done}} done{{end}}{{if eq .I $.N}} current{{end}}">{{.I}}</button>{{end}}
+      {{range .Grid}}<button form="exam-form" name="goto" value="{{.I}}" aria-label="Question {{.I}}{{if .Done}}, answered{{end}}" class="cell{{if .Done}} done{{end}}{{if eq .I $.N}} current{{end}}"{{if eq .I $.N}} aria-current="step"{{end}}>{{.I}}</button>{{end}}
     </div>
-    <form method="post" action="/exam/{{.Exam.ID}}/finish/" class="finish" data-confirm="Finish the exam? Unanswered questions count as wrong.">
+    <form method="post" action="/exam/{{.Exam.ID}}/finish/" class="finish" data-confirm="{{if lt .Answered .Total}}{{sub .Total .Answered}} {{plural (sub .Total .Answered) "question is" "questions are"}} unanswered and will count as wrong. Finish the exam?{{else}}Finish the exam?{{end}}">
       <button class="btn quiet">Finish exam</button>
     </form>
     <p class="muted small">An answer is saved when you move to another question.</p>

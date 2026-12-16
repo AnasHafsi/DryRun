@@ -26,8 +26,17 @@ if (themeButton) {
 const timer = document.getElementById("timer");
 if (timer) {
   const end = Date.now() + Number(timer.dataset.seconds) * 1000;
+  // say "5 minutes left" and "1 minute left" once to screen readers, but not for a mark already passed
+  const alertBox = document.getElementById("timer-alert");
+  const said = new Set([5, 1].filter((m) => Number(timer.dataset.seconds) <= m * 60));
   const tick = () => {
     const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+    for (const m of [5, 1]) {
+      if (left <= m * 60 && !said.has(m) && alertBox) {
+        said.add(m);
+        alertBox.textContent = `${m} ${m === 1 ? "minute" : "minutes"} left`;
+      }
+    }
     timer.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} left`;
     timer.classList.toggle("low", left < 300);
     // the server grades an expired exam on the next load
@@ -85,3 +94,17 @@ document.addEventListener("keydown", (event) => {
     if (button) { button.click(); event.preventDefault(); }
   }
 });
+
+// The account menu closes with Escape, and when you tap elsewhere.
+const menu = document.querySelector("details.menu");
+if (menu) {
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu.open) {
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  });
+}
