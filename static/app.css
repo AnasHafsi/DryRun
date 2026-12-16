@@ -292,3 +292,30 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
   :root:not([data-theme=light]) { --muted: #c5cddb; --rule: #5a6e92; --tick-new: #8fa0bf; }
 }
+
+/* ---- transitions between pages and small responses to taps; all off with reduced motion ---- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .top { view-transition-name: top; }
+  ::view-transition-group(top) { animation: none; }
+  ::view-transition-old(root) { animation: .14s ease-in both vt-out; }
+  ::view-transition-new(root) { animation: .22s ease-out .04s both vt-in; }
+  @keyframes vt-out { to { opacity: 0; transform: translateY(-4px); } }
+  @keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+
+  .progress i { animation: grow .7s cubic-bezier(.2, .7, .3, 1) .1s backwards; transform-origin: left; }
+  @keyframes grow { from { transform: scaleX(0); } }
+
+  .menu[open] .menu-panel { animation: pop .16s ease-out; transform-origin: top right; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.96); } }
+
+  .btn:not(:disabled):active, .row.primary:active { transform: scale(.985); }
+  .btn, .row.primary { transition: transform .1s ease-out, filter .15s; }
+  .choice:active { background: color-mix(in srgb, var(--tint) 80%, transparent); }
+  .cell { transition: background-color .15s, border-color .15s, transform .1s; }
+  .cell:active { transform: scale(.94); }
+
+  :root { interpolate-size: allow-keywords; }
+  .rev::details-content { block-size: 0; overflow: clip; transition: block-size .26s ease-out, content-visibility .26s allow-discrete; }
+  .rev[open]::details-content { block-size: auto; }
+}

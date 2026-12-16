@@ -737,3 +737,23 @@ func TestHomeShowsProgressAndExamShowsLegend(t *testing.T) {
 	contains(t, body, `role="timer"`)
 	contains(t, body, "65 questions are unanswered")
 }
+
+// Motion must never run for people who asked for less of it.
+func TestTransitionsRespectReducedMotion(t *testing.T) {
+	css, err := assets.ReadFile("static/app.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(css)
+	i := strings.Index(s, "@view-transition")
+	if i < 0 {
+		t.Fatal("page transitions are missing")
+	}
+	guard := strings.LastIndex(s[:i], "@media")
+	if guard < 0 || !strings.HasPrefix(s[guard:], "@media (prefers-reduced-motion: no-preference)") {
+		t.Fatal("page transitions must sit inside prefers-reduced-motion: no-preference")
+	}
+	if !strings.Contains(s, "@media (prefers-reduced-motion: reduce)") {
+		t.Fatal("the reduced-motion overrides are missing")
+	}
+}
