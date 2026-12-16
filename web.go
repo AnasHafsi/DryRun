@@ -289,6 +289,7 @@ func (a *App) routes() {
 	m.HandleFunc("GET /password/done/", a.private(a.passwordDone))
 
 	m.HandleFunc("GET /{$}", a.private(a.home))
+	m.HandleFunc("GET /paths/", a.private(a.paths))
 	m.HandleFunc("GET /c/{slug}/{$}", a.private(a.certification))
 	m.HandleFunc("GET /c/{slug}/coverage/", a.staff(a.coverage))
 	m.HandleFunc("GET /c/{slug}/practice/", a.private(a.practice))

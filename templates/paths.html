@@ -1,0 +1,28 @@
+{{define "content"}}
+<div class="col">
+<h1>Paths</h1>
+<p class="muted">Pick the path closest to your job and skip steps you already know. If the cloud is new to you, every path starts with Cloud Practitioner.</p>
+<nav class="path-jump" aria-label="Paths">
+{{range .Paths}}<a href="#{{.ID}}">{{.Name}}</a>{{end}}
+</nav>
+{{range .Paths}}
+<section class="path" id="{{.ID}}" aria-labelledby="{{.ID}}-h">
+  <h2 id="{{.ID}}-h">{{.Name}}</h2>
+  <p class="muted">{{.Who}}</p>
+  <ol>
+  {{range .Steps}}
+    <li{{if .Optional}} class="optional"{{end}}>
+      <b>{{.Name}}</b>
+      <span class="meta">{{.Level}}{{if .Optional}}, optional{{end}}</span>
+      <span class="why">{{.Why}}</span>
+      {{if .Slug}}<a class="here" href="/c/{{.Slug}}/">Practise in {{$.AppName}}</a>{{else}}<span class="soon">Not in {{$.AppName}} yet</span>{{end}}
+    </li>
+  {{end}}
+  </ol>
+</section>
+{{end}}
+<p class="muted small" style="margin-top:2.4rem">Exams change. AWS replaced SysOps Administrator with CloudOps Engineer in 2025, and the Developer exam moved to a new version in December 2026. Check the official pages before you book:
+<a href="https://aws.amazon.com/certification/" rel="noopener">AWS Certification</a>,
+<a href="https://www.cncf.io/certification/" rel="noopener">CNCF Certification</a>.</p>
+</div>
+{{end}}

@@ -765,3 +765,21 @@ func TestThemeButtonIsASwitch(t *testing.T) {
 	contains(t, body, `role="switch"`)
 	contains(t, body, `aria-checked="false"`)
 }
+
+func TestPathsPage(t *testing.T) {
+	e := newEnv(t)
+	resp, _ := e.get("/paths/")
+	if resp.StatusCode != 302 {
+		t.Fatalf("signed out: want a redirect to login, got %d", resp.StatusCode)
+	}
+	e.signIn()
+	_, body := e.get("/paths/")
+	contains(t, body, "DevOps and platform")
+	contains(t, body, "AWS Certified DevOps Engineer – Professional")
+	contains(t, body, "CKAD")
+	// the one pack we have links to practice, the others say so
+	contains(t, body, `href="/c/aws-clf-c02/"`)
+	contains(t, body, "Not in DryRun yet")
+	_, home := e.get("/")
+	contains(t, home, `href="/paths/"`)
+}
