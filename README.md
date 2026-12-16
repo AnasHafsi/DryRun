@@ -87,7 +87,7 @@ To restore, stop the app and put a backup file back as `dryrun.db` in the volume
 DryRun started as a Django app. To keep the people, passwords, answers, mock exams and
 question edits from its database, run once, with the old file mounted:
 
-    docker compose run --rm -v /path/to/db.sqlite3:/old.sqlite3:ro dryrun /dryrun import-django /old.sqlite3
+    docker compose run --rm -v /path/to/db.sqlite3:/old.sqlite3:ro dryrun import-django /old.sqlite3
 
 The old file is only read. Passwords keep working and are upgraded to argon2id at the next login.
 Running it twice is safe.
