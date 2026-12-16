@@ -2,7 +2,7 @@
 
 A practice app for certification exams, built to be self-hosted with Docker. Quick rounds,
 timed mock exams, a "review my mistakes" mode and per-topic progress, on a phone or a desktop.
-First pack: AWS Certified Cloud Practitioner (CLF-C02), with 112 original questions. Django + HTMX, SQLite.
+First pack: AWS Certified Cloud Practitioner (CLF-C02), with 165 original questions. Django + HTMX, SQLite.
 
 ## Quick start
 
@@ -20,7 +20,8 @@ Everything is stored in one Docker volume (`dryrun-data`): the database and the 
 `.env` file is needed. To change anything, copy `.env.example` to `.env` and run
 `docker compose up -d` again.
 
-Once a published image exists you can skip the build and use `docker compose pull` instead.
+A prebuilt image (amd64 and arm64) is published to `ghcr.io/anashafsi/dryrun`. To use it instead of
+building, run `docker compose pull` and then `docker compose up -d`.
 
 ## Settings
 
