@@ -56,7 +56,7 @@
    }
   ],
   "explanation": "Protect the root user with MFA and use it only for the few tasks that need it, such as closing the account. Use roles or Identity Center users for everyday work.",
-  "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+  "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html",
   "task": "1.1"
  },
  {
@@ -767,7 +767,7 @@
    {
     "text": "AWS Shield Standard alone",
     "correct": false,
-    "why": "Protects against network and transport layer DDoS."
+    "why": "A DDoS protection service, not a filter for SQL injection or XSS payloads."
    },
    {
     "text": "Security groups",
@@ -841,7 +841,7 @@
    }
   ],
   "explanation": "AWS Shield Advanced adds extra detection and mitigation, cost protection for scaling charges during attacks, and access to the Shield Response Team. Shield Standard is included at no extra charge.",
-  "source": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-overview.html",
+  "source": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-capabilities.html",
   "task": "1.2"
  },
  {
@@ -1300,14 +1300,14 @@
   "text": "An existing RDS DB instance was created without encryption. How can it be encrypted?",
   "choices": [
    {
-    "text": "Snapshot it, copy the snapshot with encryption, and restore from the copy",
+    "text": "Restore a snapshot of it to a new instance with encryption turned on and a KMS key chosen",
     "correct": true,
-    "why": "The supported path for an existing unencrypted instance."
+    "why": "Restoring into a new instance is a supported way to add encryption."
    },
    {
     "text": "Modify the DB instance settings and turn on encryption while it runs",
     "correct": false,
-    "why": "Encryption can only be chosen when an instance is created."
+    "why": "An existing instance cannot be modified to turn encryption on."
    },
    {
     "text": "Attach an encrypted EBS volume to the DB instance and move the data",
@@ -1320,7 +1320,7 @@
     "why": "Does not change how the database storage is encrypted."
    }
   ],
-  "explanation": "You cannot turn on encryption for an existing instance. Take a snapshot, copy it with encryption enabled, and restore a new instance from the copy.",
+  "explanation": "You cannot turn on encryption for an existing instance. Create a new encrypted instance from it, for example by restoring a snapshot with a KMS key specified, using a read replica, or using a blue/green deployment.",
   "source": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html",
   "task": "1.3"
  },
@@ -1350,7 +1350,7 @@
     "why": "Customer identity service."
    }
   ],
-  "explanation": "AWS CloudHSM provides HSMs in your VPC where you control the keys. KMS is a managed multi-tenant service.",
+  "explanation": "AWS CloudHSM provides dedicated, single-tenant HSMs where you control the keys and users. KMS is a managed service where you do not operate the HSMs.",
   "source": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html",
   "task": "1.3"
  },
@@ -1492,7 +1492,7 @@
    {
     "text": "A key with imported key material",
     "correct": false,
-    "why": "Must be rotated manually."
+    "why": "Not eligible for automatic rotation (on-demand or manual only)."
    },
    {
     "text": "A key stored in a custom key store backed by CloudHSM",
@@ -1510,9 +1510,9 @@
   "text": "How can a company make sure nobody, including administrators, can delete its backups before the retention period ends?",
   "choices": [
    {
-    "text": "AWS Backup Vault Lock",
+    "text": "AWS Backup Vault Lock in compliance mode",
     "correct": true,
-    "why": "Backups cannot be deleted before retention ends."
+    "why": "After the grace time the lock is immutable, so backups cannot be deleted before retention ends, even by the root user."
    },
    {
     "text": "A tag saying do not delete",
@@ -1530,7 +1530,7 @@
     "why": "Alerts after the fact, it does not prevent deletion."
    }
   ],
-  "explanation": "AWS Backup Vault Lock enforces a write-once, read-many state on backups in a vault.",
+  "explanation": "AWS Backup Vault Lock in compliance mode enforces a write-once, read-many state. Once the grace time ends, nobody can remove the lock or delete backups early. Governance mode can still be changed by users with enough IAM permissions.",
   "source": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html",
   "task": "1.3"
  },
@@ -2101,7 +2101,7 @@
    }
   ],
   "explanation": "An Application Load Balancer supports path-based routing with listener rules that forward to different target groups.",
-  "source": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html",
+  "source": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-rules.html",
   "task": "2.1"
  },
  {
@@ -2132,36 +2132,6 @@
   ],
   "explanation": "A Network Load Balancer works at layer 4, handles millions of requests per second and provides a static IP per AZ.",
   "source": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html",
-  "task": "2.1"
- },
- {
-  "key": "saa-stateless-session",
-  "domain": 2,
-  "text": "Users are signed out whenever Auto Scaling removes an instance, because sessions live in instance memory. How should this be fixed?",
-  "choices": [
-   {
-    "text": "Store sessions in a shared service such as ElastiCache or DynamoDB",
-    "correct": true,
-    "why": "Any instance can serve any user."
-   },
-   {
-    "text": "Disable Auto Scaling so instances are never removed",
-    "correct": false,
-    "why": "Gives up elasticity and resilience."
-   },
-   {
-    "text": "Move to larger instances so scale-in is less frequent",
-    "correct": false,
-    "why": "Instances can still be replaced or fail."
-   },
-   {
-    "text": "Turn on termination protection for every instance in the group",
-    "correct": false,
-    "why": "Blocks scale-in and defeats Auto Scaling."
-   }
-  ],
-  "explanation": "Keep the web tier stateless by moving sessions to a shared store such as ElastiCache or DynamoDB.",
-  "source": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html",
   "task": "2.1"
  },
  {
@@ -2355,9 +2325,9 @@
     "why": "Offloads reads from the primary."
    },
    {
-    "text": "Enable Multi-AZ and query the standby",
+    "text": "Enable a Multi-AZ DB instance deployment and query the standby",
     "correct": false,
-    "why": "In a standard Multi-AZ instance deployment the standby cannot serve reads."
+    "why": "The standby in a Multi-AZ DB instance deployment provides failover only and does not serve read traffic."
    },
    {
     "text": "Delete old data weekly",
@@ -2380,7 +2350,7 @@
   "text": "How does Amazon Aurora store its data to survive failures?",
   "choices": [
    {
-    "text": "Six copies of data across three AZs",
+    "text": "Copies of data in a shared cluster volume spanning three AZs",
     "correct": true,
     "why": "Tolerates the loss of a whole AZ."
    },
@@ -2400,7 +2370,7 @@
     "why": "Not how Aurora stores data."
    }
   ],
-  "explanation": "Aurora keeps six copies of the data across three Availability Zones in a shared cluster volume that is self-healing.",
+  "explanation": "Aurora stores data in a shared cluster volume with copies across three Availability Zones in the Region, so it stays available if one zone fails.",
   "source": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.html",
   "task": "2.2"
  },
@@ -2420,9 +2390,9 @@
     "why": "Do not provide a live copy elsewhere."
    },
    {
-    "text": "A single-AZ read replica",
+    "text": "A read replica in the primary's own Region",
     "correct": false,
-    "why": "Same Region and no promotion plan."
+    "why": "Stays in the same Region, so it does not protect against a Regional outage."
    },
    {
     "text": "An S3 lifecycle rule",
@@ -2610,7 +2580,7 @@
     "why": "Keeps a scaled-down but fully working copy running."
    }
   ],
-  "explanation": "Pilot light keeps a minimal core running or ready, such as replicated data, and provisions the rest when needed. Recovery takes tens of minutes.",
+  "explanation": "Pilot light keeps a minimal core running or ready, such as replicated data, and provisions the rest when needed.",
   "source": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
   "task": "2.2"
  },
@@ -2701,7 +2671,7 @@
    }
   ],
   "explanation": "RPO is the maximum acceptable amount of data loss measured in time. RTO is how long recovery may take.",
-  "source": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html",
+  "source": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_objective_defined_recovery.html",
   "task": "2.2"
  },
  {
@@ -2717,7 +2687,7 @@
    {
     "text": "An EBS volume attached to one instance",
     "correct": false,
-    "why": "Tied to one AZ and, in general, to one instance."
+    "why": "A standard EBS volume sits in one AZ and attaches to one instance, so it is not a shared multi-AZ file system."
    },
    {
     "text": "Instance store volumes",
@@ -2742,7 +2712,7 @@
    {
     "text": "Create a snapshot and restore it as a new volume in the other AZ",
     "correct": true,
-    "why": "Snapshots are stored regionally."
+    "why": "Snapshots are stored regionally, so a new volume can be created from one in any AZ."
    },
    {
     "text": "Attach the volume directly to an instance in another AZ",
@@ -2760,7 +2730,7 @@
     "why": "Volumes cannot be moved by stopping them."
    }
   ],
-  "explanation": "EBS volumes live in one AZ. Create a snapshot and create a new volume from it in the other AZ.",
+  "explanation": "By default an EBS volume lives in one AZ, and a volume and its instance must share an AZ. Create a snapshot and create a new volume from it in the other AZ.",
   "source": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html",
   "task": "2.2"
  },
@@ -2857,7 +2827,7 @@
  {
   "key": "saa-global-accelerator",
   "domain": 2,
-  "text": "A global application needs two static anycast IP addresses and quick failover between Regional endpoints. Which service?",
+  "text": "A global TCP/UDP application needs two static anycast IP addresses and quick failover between Regional endpoints. Which service?",
   "choices": [
    {
     "text": "AWS Global Accelerator",
@@ -2867,7 +2837,7 @@
    {
     "text": "Amazon CloudFront",
     "correct": false,
-    "why": "A CDN that caches content, not static anycast IPs for arbitrary TCP and UDP apps."
+    "why": "A CDN that caches content and fails over between origins; it is not the service for health-based routing of arbitrary TCP and UDP traffic to Regional endpoints."
    },
    {
     "text": "AWS Direct Connect",
@@ -3300,7 +3270,7 @@
     "why": "Versioning is not the limit on request rates."
    }
   ],
-  "explanation": "S3 supports at least 3,500 write and 5,500 read requests per second per prefix, so spreading objects across several prefixes and reading in parallel increases the total.",
+  "explanation": "S3 supports at least 3,500 write (PUT/COPY/POST/DELETE) and 11,000 read (GET/HEAD) requests per second per partitioned prefix, so spreading objects across several prefixes and reading in parallel increases the total.",
   "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html",
   "task": "3.1"
  },
@@ -3511,7 +3481,7 @@
    }
   ],
   "explanation": "AWS Graviton processors are Arm-based and often give better price performance for supported Linux workloads.",
-  "source": "https://docs.aws.amazon.com/ec2/latest/instancetypes/instance-type-names.html",
+  "source": "https://aws.amazon.com/ec2/graviton/",
   "task": "3.2"
  },
  {
@@ -3550,9 +3520,9 @@
   "text": "A data processing job runs for about 40 minutes. Why is AWS Lambda not suitable on its own?",
   "choices": [
    {
-    "text": "A single invocation can run for at most 15 minutes",
+    "text": "A single invocation can run for at most 30 minutes",
     "correct": true,
-    "why": "Longer jobs need another service."
+    "why": "The standard function timeout is 1,800 seconds, so longer jobs need another service."
    },
    {
     "text": "Lambda functions cannot read data from Amazon S3",
@@ -3570,7 +3540,7 @@
     "why": "Event sources are a core feature."
    }
   ],
-  "explanation": "A Lambda function can run for at most 15 minutes per invocation. Longer jobs belong on services such as ECS on Fargate, AWS Batch or EC2.",
+  "explanation": "A standard Lambda function can run for at most 30 minutes (1,800 seconds) per invocation. Longer jobs belong on services such as ECS on Fargate, AWS Batch or EC2.",
   "source": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
   "task": "3.2"
  },
@@ -4051,7 +4021,7 @@
    }
   ],
   "explanation": "VPC peering is not transitive. A and C would need their own peering connection, or a transit gateway.",
-  "source": "https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html",
+  "source": "https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html",
   "task": "3.4"
  },
  {
@@ -4800,7 +4770,7 @@
     "why": "Commitments do not pay off for short jobs."
    }
   ],
-  "explanation": "Spot Instances use spare EC2 capacity at large discounts, up to 90 percent, but can be reclaimed with a two-minute notice.",
+  "explanation": "Spot Instances use spare EC2 capacity at steep discounts compared with On-Demand, but can be reclaimed with a two-minute notice.",
   "source": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html",
   "task": "4.2"
  },
@@ -5315,36 +5285,6 @@
   "task": "4.3"
  },
  {
-  "key": "saa-data-transfer-in",
-  "domain": 4,
-  "text": "Which data transfer is generally free of charge on AWS?",
-  "choices": [
-   {
-    "text": "Data transferred in from the internet",
-    "correct": true,
-    "why": "Inbound transfer is not charged."
-   },
-   {
-    "text": "Data transferred out to the internet",
-    "correct": false,
-    "why": "Charged per GB after a free tier."
-   },
-   {
-    "text": "Data replicated to another Region",
-    "correct": false,
-    "why": "Inter-Region transfer is charged."
-   },
-   {
-    "text": "Data between Availability Zones",
-    "correct": false,
-    "why": "Charged per GB in each direction."
-   }
-  ],
-  "explanation": "Data transferred into AWS from the internet is free. Data transferred out to the internet and between Regions is charged.",
-  "source": "https://aws.amazon.com/ec2/pricing/on-demand/",
-  "task": "4.4"
- },
- {
   "key": "saa-cloudfront-cost",
   "domain": 4,
   "text": "A site serves large downloads from S3 directly and pays high data transfer charges. What may lower the cost?",
@@ -5375,36 +5315,6 @@
   "task": "4.4"
  },
  {
-  "key": "saa-same-az",
-  "domain": 4,
-  "text": "Two chatty application tiers exchange terabytes of data a month across Availability Zones and generate transfer charges. What can lower the cost, at some cost to resilience?",
-  "choices": [
-   {
-    "text": "Place the chatty tiers in the same AZ",
-    "correct": true,
-    "why": "Same-AZ private traffic is not charged, but resilience drops."
-   },
-   {
-    "text": "Use public IP addresses between the tiers",
-    "correct": false,
-    "why": "Traffic via public IPs is charged."
-   },
-   {
-    "text": "Use a bigger NAT gateway",
-    "correct": false,
-    "why": "Adds cost."
-   },
-   {
-    "text": "Use more Regions",
-    "correct": false,
-    "why": "Inter-Region transfer costs more."
-   }
-  ],
-  "explanation": "Traffic between instances in the same AZ over private IPs is not charged, while cross-AZ traffic is. Keeping chatty components in the same zone reduces transfer cost.",
-  "source": "https://aws.amazon.com/ec2/pricing/on-demand/",
-  "task": "4.4"
- },
- {
   "key": "saa-dx-cost",
   "domain": 4,
   "text": "A company transfers tens of terabytes out of AWS to its data center every month over the internet. What may reduce the transfer cost?",
@@ -5431,7 +5341,7 @@
    }
   ],
   "explanation": "AWS Direct Connect has lower data transfer out rates than the internet, and gives consistent bandwidth.",
-  "source": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+  "source": "https://aws.amazon.com/directconnect/pricing/pay-as-you-go/",
   "task": "4.4"
  },
  {
@@ -5461,7 +5371,7 @@
    }
   ],
   "explanation": "Each NAT gateway is billed per hour plus per GB processed. For non-critical environments, one NAT gateway can serve several subnets, at the cost of cross-AZ traffic and a single point of failure.",
-  "source": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+  "source": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-pricing.html",
   "task": "4.4"
  },
  {

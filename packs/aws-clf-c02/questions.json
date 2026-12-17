@@ -26,7 +26,7 @@
    }
   ],
   "explanation": "Elasticity means matching resources to demand, so you are not paying for peak capacity all the time.",
-  "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/performance-efficiency.html",
+  "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html",
   "task": "1.1"
  },
  {
@@ -211,7 +211,7 @@
    }
   ],
   "explanation": "Assume components fail, and remove single points of failure.",
-  "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+  "source": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_multiaz_region_system.html",
   "task": "1.2"
  },
  {
@@ -271,7 +271,7 @@
    }
   ],
   "explanation": "AWS CAF helps an organisation plan its move to the cloud.",
-  "source": "https://docs.aws.amazon.com/whitepapers/latest/overview-aws-cloud-adoption-framework/welcome.html",
+  "source": "https://docs.aws.amazon.com/whitepapers/latest/aws-caf-business-perspective/aws-caf-business-perspective.html",
   "task": "1.3"
  },
  {
@@ -1391,8 +1391,8 @@
     "why": "Switching to a standby after a failure."
    }
   ],
-  "explanation": "Horizontal scaling avoids a single point of failure and has no upper size limit of one machine.",
-  "source": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  "explanation": "Scaling out adds more instances to share the load, while scaling up makes a single instance bigger.",
+  "source": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
  },
  {
   "key": "iac-automation",
@@ -1521,9 +1521,9 @@
   "text": "A company wants to lift and shift on-premises servers to Amazon EC2 by continuously replicating them. Which service helps?",
   "choices": [
    {
-    "text": "AWS Application Migration Service",
+    "text": "AWS Application Migration Service (now AWS Transform MGN)",
     "correct": true,
-    "why": "Rehosts servers to AWS."
+    "why": "Rehosts servers to AWS using continuous block-level replication."
    },
    {
     "text": "AWS Direct Connect",
@@ -1541,7 +1541,7 @@
     "why": "DDoS protection."
    }
   ],
-  "explanation": "Application Migration Service simplifies rehosting servers on AWS.",
+  "explanation": "Application Migration Service (now AWS Transform MGN) simplifies rehosting servers on AWS.",
   "source": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html"
  },
  {
@@ -1583,25 +1583,25 @@
    {
     "text": "Repurchase",
     "correct": true,
-    "why": "Switching to a different product, often SaaS."
+    "why": "Replacing the application with a different version or product, often SaaS (drop and shop)."
    },
    {
     "text": "Rehost",
     "correct": false,
-    "why": "Moving the same software to AWS."
+    "why": "Moving the same application to AWS without changes."
    },
    {
     "text": "Replatform",
     "correct": false,
-    "why": "Making small optimisations while moving."
+    "why": "Moving the application with some optimisation, such as to a managed service."
    },
    {
     "text": "Relocate",
     "correct": false,
-    "why": "Moving infrastructure to the cloud at the hypervisor level."
+    "why": "Moving servers to a cloud version of the same platform, or to another VPC, Region or account."
    }
   ],
-  "explanation": "Repurchase means moving to a different product.",
+  "explanation": "Repurchase means replacing the application with a different product, such as a SaaS offering.",
   "source": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html"
  },
  {
@@ -1697,7 +1697,7 @@
    }
   ],
   "explanation": "Pay-as-you-go pricing rewards turning off what you do not use.",
-  "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost-optimization.html"
+  "source": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html"
  },
  {
   "key": "srm-rds",
@@ -1727,7 +1727,7 @@
    }
   ],
   "explanation": "With managed services AWS takes over more of the stack, including OS and engine patching.",
-  "source": "https://aws.amazon.com/compliance/shared-responsibility-model/"
+  "source": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.Maintenance.html"
  },
  {
   "key": "srm-lambda",
@@ -1848,36 +1848,6 @@
   ],
   "explanation": "Security Hub gives a consolidated view of your security posture.",
   "source": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html"
- },
- {
-  "key": "audit-manager",
-  "domain": 2,
-  "task": "2.2",
-  "text": "A company wants to automatically collect evidence of how its AWS usage meets compliance requirements, to make audits easier. Which service helps?",
-  "choices": [
-   {
-    "text": "AWS Audit Manager",
-    "correct": true,
-    "why": "Continuously collects audit evidence."
-   },
-   {
-    "text": "AWS Artifact",
-    "correct": false,
-    "why": "Holds AWS's compliance reports, not your own evidence."
-   },
-   {
-    "text": "AWS CloudTrail",
-    "correct": false,
-    "why": "Records API activity, one possible evidence source."
-   },
-   {
-    "text": "Amazon Route 53",
-    "correct": false,
-    "why": "DNS."
-   }
-  ],
-  "explanation": "Audit Manager maps your resources to frameworks and gathers evidence.",
-  "source": "https://docs.aws.amazon.com/audit-manager/latest/userguide/what-is.html"
  },
  {
   "key": "control-tower",
@@ -2147,7 +2117,7 @@
    }
   ],
   "explanation": "You can use the console, the CLI, or SDKs, depending on the task.",
-  "source": "https://builder.aws.com/build/tools"
+  "source": "https://docs.aws.amazon.com/sdkref/latest/guide/overview.html"
  },
  {
   "key": "beanstalk",
@@ -2272,7 +2242,7 @@
    }
   ],
   "explanation": "Also consider service availability and pricing, which vary by Region.",
-  "source": "https://aws.amazon.com/about-aws/global-infrastructure/regions_az/"
+  "source": "https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html"
  },
  {
   "key": "outposts",
@@ -2332,7 +2302,7 @@
    }
   ],
   "explanation": "Multi-Region designs protect against Region-wide events, at extra cost and complexity.",
-  "source": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+  "source": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/regions.html"
  },
  {
   "key": "region-isolation",
@@ -2362,7 +2332,7 @@
    }
   ],
   "explanation": "Customers control where their data lives.",
-  "source": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+  "source": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/regions.html"
  },
  {
   "key": "eks",
@@ -2422,7 +2392,7 @@
    }
   ],
   "explanation": "Pick the instance family from the workload's main bottleneck.",
-  "source": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html"
+  "source": "https://aws.amazon.com/ec2/instance-types/"
  },
  {
   "key": "elb",
@@ -2782,7 +2752,7 @@
    }
   ],
   "explanation": "Instance store is temporary; EBS persists independently of the instance's state.",
-  "source": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html"
+  "source": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-lifetime.html"
  },
  {
   "key": "aws-backup",
@@ -2971,7 +2941,7 @@
   "text": "Which service builds interactive dashboards and business intelligence reports from data?",
   "choices": [
    {
-    "text": "Amazon Quick (evolved from Amazon QuickSight)",
+    "text": "AWS Quick (evolved from Amazon QuickSight)",
     "correct": true,
     "why": "Business intelligence."
    },
@@ -2991,7 +2961,7 @@
     "why": "DNS."
    }
   ],
-  "explanation": "Amazon Quick evolved from Amazon QuickSight. It connects to many data sources and shares dashboards.",
+  "explanation": "AWS Quick evolved from Amazon QuickSight; its Quick Sight feature provides interactive dashboards and BI. It connects to many data sources and shares dashboards.",
   "source": "https://docs.aws.amazon.com/quick/latest/userguide/what-is.html"
  },
  {
@@ -3148,7 +3118,7 @@
   "key": "reserved-instances",
   "domain": 4,
   "task": "4.1",
-  "text": "A workload runs on the same instance type around the clock for at least a year. Which purchasing option usually costs the least?",
+  "text": "A workload runs on the same instance type around the clock for at least a year and must not be interrupted. Which purchasing option usually costs the least?",
   "choices": [
    {
     "text": "Reserved Instances",
@@ -3481,7 +3451,7 @@
    }
   ],
   "explanation": "The Well-Architected Tool is a service in the console. You answer questions about a workload and get a report on risks and improvements.",
-  "source": "https://docs.aws.amazon.com/wellarchitected/latest/userguide/intro.html",
+  "source": "https://aws.amazon.com/well-architected-tool/",
   "task": "1.2"
  },
  {
@@ -4146,7 +4116,7 @@
    }
   ],
   "explanation": "Edge locations are sites around the world used for content delivery, so users receive content from a nearby location.",
-  "source": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html",
+  "source": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html",
   "task": "3.2"
  },
  {
@@ -4656,7 +4626,7 @@
    }
   ],
   "explanation": "Many AWS services reduce the price per unit at higher usage tiers. S3 storage is billed in tiers, for example.",
-  "source": "https://aws.amazon.com/s3/pricing/",
+  "source": "https://aws.amazon.com/pricing/",
   "task": "4.1"
  },
  {
@@ -4896,7 +4866,7 @@
    }
   ],
   "explanation": "re:Post is a free place to ask and answer technical questions, and it hosts the Knowledge Center articles.",
-  "source": "https://repost.aws/",
+  "source": "https://aws.amazon.com/premiumsupport/plans/",
   "task": "4.3"
  },
  {
@@ -4926,7 +4896,7 @@
    }
   ],
   "explanation": "AWS Partners help customers design, migrate and manage workloads on AWS. Many hold specialisations and certifications.",
-  "source": "https://aws.amazon.com/partners/",
+  "source": "https://aws.amazon.com/partners/work-with-partners/",
   "task": "4.3"
  },
  {
@@ -4986,7 +4956,7 @@
    }
   ],
   "explanation": "AWS has a process for reporting abuse. It is handled by Trust & Safety, not by the usual technical support channels.",
-  "source": "https://repost.aws/knowledge-center/report-aws-abuse",
+  "source": "https://aws.amazon.com/security/vulnerability-reporting/",
   "task": "4.3"
  }
 ]

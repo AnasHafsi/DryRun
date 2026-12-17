@@ -117,19 +117,19 @@ func TestAdminBulkReview(t *testing.T) {
 		return unreviewed
 	}
 	_, body := e.do(boss, "GET", "/admin/questions/?reviewed=no", nil, nil)
-	contains(t, body, "349 questions")
+	contains(t, body, "345 questions")
 	var clf int
 	e.a.db.QueryRow(`SELECT id FROM certifications WHERE slug = 'aws-clf-c02'`).Scan(&clf)
 	_, body = e.do(boss, "GET", fmt.Sprintf("/admin/questions/?cert=%d", clf), nil, nil)
-	contains(t, body, "165 questions")
+	contains(t, body, "164 questions")
 	contains(t, body, "CLF-C02, topic")
 	resp, _ := e.do(boss, "POST", "/admin/questions/", url.Values{"action": {"mark_reviewed"}, "id": {"1", "2", "3"}, "back": {"/admin/questions/?reviewed=no"}}, nil)
 	status(t, resp, 303, "bulk")
 	if loc := resp.Header.Get("Location"); loc != "/admin/questions/?reviewed=no&done=3" {
 		t.Fatalf("redirect %q", loc)
 	}
-	if count() != 346 {
-		t.Fatalf("unreviewed %d, want 346", count())
+	if count() != 342 {
+		t.Fatalf("unreviewed %d, want 342", count())
 	}
 	// back cannot point off the admin
 	resp, _ = e.do(boss, "POST", "/admin/questions/", url.Values{"action": {"deactivate"}, "id": {"4"}, "back": {"https://evil.example/"}}, nil)

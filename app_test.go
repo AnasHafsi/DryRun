@@ -669,8 +669,8 @@ func TestPackCounts(t *testing.T) {
 		slug                               string
 		questions, choices, domains, tasks int
 	}{
-		{"aws-clf-c02", 165, 668, 4, 19},
-		{"aws-saa-c03", 184, 737, 4, 14},
+		{"aws-clf-c02", 164, 664, 4, 19},
+		{"aws-saa-c03", 181, 725, 4, 14},
 	} {
 		var questions, choices, domains, tasks int
 		e.a.db.QueryRow(`SELECT COUNT(*) FROM questions q JOIN domains d ON d.id = q.domain_id JOIN certifications c ON c.id = d.cert_id WHERE c.slug = ?`, want.slug).Scan(&questions)
@@ -737,11 +737,11 @@ func TestHomeShowsProgressAndExamShowsLegend(t *testing.T) {
 	e := newEnv(t)
 	e.signIn()
 	_, body := e.get("/")
-	contains(t, body, "0 of 165 questions right")
+	contains(t, body, "0 of 164 questions right")
 	q := e.firstQuestion()
 	e.answer(q, true, nil)
 	_, body = e.get("/")
-	contains(t, body, "1 of 165 questions right")
+	contains(t, body, "1 of 164 questions right")
 	contains(t, body, `style="width: 1%"`)
 	resp, _ := e.post("/c/aws-clf-c02/exam/", url.Values{})
 	_, body = e.get(resp.Header.Get("Location"))
