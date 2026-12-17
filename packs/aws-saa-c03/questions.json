@@ -1,0 +1,5527 @@
+[
+ {
+  "key": "saa-ec2-role-s3",
+  "domain": 1,
+  "text": "An application on an EC2 instance must read objects from an S3 bucket. How should it get its credentials?",
+  "choices": [
+   {
+    "text": "An IAM role attached to the instance",
+    "correct": true,
+    "why": "Temporary credentials, rotated automatically, nothing to store."
+   },
+   {
+    "text": "Access keys saved in a file on the instance",
+    "correct": false,
+    "why": "Long-lived keys on disk can leak and must be rotated by hand."
+   },
+   {
+    "text": "Access keys passed in the instance user data",
+    "correct": false,
+    "why": "User data is readable from the instance and often logged."
+   },
+   {
+    "text": "The root user's access keys",
+    "correct": false,
+    "why": "Root keys are all-powerful and should not exist for daily use."
+   }
+  ],
+  "explanation": "Attach an IAM role to the instance through an instance profile. The SDK picks up temporary credentials from the instance metadata service and refreshes them.",
+  "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-root-user",
+  "domain": 1,
+  "text": "What is the best practice for the AWS account root user?",
+  "choices": [
+   {
+    "text": "Enable MFA and use it only for tasks that require root",
+    "correct": true,
+    "why": "Limits exposure of the most powerful identity."
+   },
+   {
+    "text": "Create access keys and share them with the admin team",
+    "correct": false,
+    "why": "Shared root keys cannot be traced to a person."
+   },
+   {
+    "text": "Use it daily because it has the fewest restrictions",
+    "correct": false,
+    "why": "Daily use raises the chance of misuse or compromise."
+   },
+   {
+    "text": "Delete the root user once an admin exists",
+    "correct": false,
+    "why": "The root user cannot be deleted."
+   }
+  ],
+  "explanation": "Protect the root user with MFA and use it only for the few tasks that need it, such as closing the account. Use roles or Identity Center users for everyday work.",
+  "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-least-privilege",
+  "domain": 1,
+  "text": "A new developer role is being designed. Which approach follows least privilege?",
+  "choices": [
+   {
+    "text": "Grant only the actions and resources the job needs, and widen later if required",
+    "correct": true,
+    "why": "Keeps the blast radius small."
+   },
+   {
+    "text": "Attach AdministratorAccess now and remove actions when time allows",
+    "correct": false,
+    "why": "The broad access usually stays."
+   },
+   {
+    "text": "Allow all S3 actions on all buckets so nothing breaks in testing",
+    "correct": false,
+    "why": "Far wider than the job needs."
+   },
+   {
+    "text": "Create one shared IAM user for the whole team to simplify management",
+    "correct": false,
+    "why": "Breaks accountability and cannot be scoped per person."
+   }
+  ],
+  "explanation": "Start with the minimum permissions the job needs and add more only when a need is shown. Broad policies are easy to write but hard to take back.",
+  "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-scp-region-deny",
+  "domain": 1,
+  "text": "A company with many accounts in AWS Organizations must stop every account, including administrators, from using Regions outside the EU. What should it use?",
+  "choices": [
+   {
+    "text": "An SCP that denies requests when aws:RequestedRegion is not an EU Region",
+    "correct": true,
+    "why": "Applies to all accounts in scope, whatever their IAM policies say."
+   },
+   {
+    "text": "An IAM policy with a Region deny, copied into every account by hand",
+    "correct": false,
+    "why": "Account administrators can edit or detach it."
+   },
+   {
+    "text": "A network ACL in each VPC that blocks traffic to other Regions",
+    "correct": false,
+    "why": "NACLs filter VPC traffic, not API calls to a Region."
+   },
+   {
+    "text": "An AWS Budgets alert when spend appears in another Region",
+    "correct": false,
+    "why": "Notifies after the fact, it does not block the calls."
+   }
+  ],
+  "explanation": "A service control policy attached to the organization root or an OU can deny actions outside approved Regions, using the aws:RequestedRegion condition key. Account administrators cannot override it.",
+  "source": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-scp-true",
+  "domain": 1,
+  "text": "Which TWO statements about service control policies (SCPs) are true?",
+  "choices": [
+   {
+    "text": "An SCP does not grant permissions by itself",
+    "correct": true,
+    "why": "IAM policies must still allow the action."
+   },
+   {
+    "text": "SCPs do not restrict users and roles in the management account",
+    "correct": true,
+    "why": "The management account is exempt."
+   },
+   {
+    "text": "An SCP that allows an action gives every user in the account that access",
+    "correct": false,
+    "why": "It only sets a ceiling."
+   },
+   {
+    "text": "SCPs apply only to the root user of member accounts",
+    "correct": false,
+    "why": "They apply to all users and roles in member accounts."
+   },
+   {
+    "text": "An SCP replaces the need for IAM policies",
+    "correct": false,
+    "why": "Both are evaluated together."
+   }
+  ],
+  "explanation": "SCPs set the maximum permissions for member accounts. They never grant access by themselves, and they do not apply to the management account.",
+  "source": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-cross-account-role",
+  "domain": 1,
+  "text": "Users in account B need access to an S3 bucket owned by account A, using short-lived credentials. What is the recommended setup?",
+  "choices": [
+   {
+    "text": "A role in account A that trusts account B, assumed through STS",
+    "correct": true,
+    "why": "Temporary credentials, no shared secrets."
+   },
+   {
+    "text": "Create IAM users in account A and share their passwords",
+    "correct": false,
+    "why": "Long-lived, shared credentials."
+   },
+   {
+    "text": "Make the bucket public",
+    "correct": false,
+    "why": "Exposes the data to everyone."
+   },
+   {
+    "text": "Copy the objects to account B every night",
+    "correct": false,
+    "why": "Duplicates data and does not give live access."
+   }
+  ],
+  "explanation": "Create a role in account A that trusts account B and grants the S3 permissions. Users in B call sts:AssumeRole and receive temporary credentials.",
+  "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-identity-center",
+  "domain": 1,
+  "text": "A company wants its employees to sign in once with their corporate directory and reach several AWS accounts with different permissions. Which service fits best?",
+  "choices": [
+   {
+    "text": "AWS IAM Identity Center",
+    "correct": true,
+    "why": "Central workforce access and permission sets across accounts."
+   },
+   {
+    "text": "IAM users created separately in every account",
+    "correct": false,
+    "why": "Many credentials to manage and audit."
+   },
+   {
+    "text": "Amazon Cognito user pools",
+    "correct": false,
+    "why": "Meant for the customers of an application, not the workforce."
+   },
+   {
+    "text": "AWS Secrets Manager",
+    "correct": false,
+    "why": "Stores secrets, it does not sign users in."
+   }
+  ],
+  "explanation": "IAM Identity Center provides workforce single sign-on across the accounts of an organization and maps users or groups to permission sets.",
+  "source": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-cognito-user-pool",
+  "domain": 1,
+  "text": "A mobile app needs sign-up, sign-in and password recovery for its customers, with no servers to run. Which service should be used?",
+  "choices": [
+   {
+    "text": "Amazon Cognito user pools",
+    "correct": true,
+    "why": "A managed customer directory with sign-in flows."
+   },
+   {
+    "text": "AWS IAM users",
+    "correct": false,
+    "why": "Built for people who manage AWS, not app customers."
+   },
+   {
+    "text": "AWS Directory Service Simple AD on EC2",
+    "correct": false,
+    "why": "More to operate, and not aimed at app sign-up."
+   },
+   {
+    "text": "AWS STS only",
+    "correct": false,
+    "why": "STS issues temporary credentials, it has no user directory."
+   }
+  ],
+  "explanation": "Amazon Cognito user pools are a user directory with sign-up, sign-in, MFA and tokens for app users.",
+  "source": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-cognito-identity-pool",
+  "domain": 1,
+  "text": "Signed-in users of a mobile app must upload photos straight to an S3 bucket with temporary AWS credentials. What provides these credentials?",
+  "choices": [
+   {
+    "text": "An Amazon Cognito identity pool",
+    "correct": true,
+    "why": "Swaps a token for temporary credentials limited by a role."
+   },
+   {
+    "text": "Embed one IAM user's access key in the app",
+    "correct": false,
+    "why": "Anyone can extract it from the app."
+   },
+   {
+    "text": "A Cognito user pool alone",
+    "correct": false,
+    "why": "It issues tokens, not AWS credentials."
+   },
+   {
+    "text": "An S3 lifecycle rule",
+    "correct": false,
+    "why": "Lifecycle rules move or expire objects."
+   }
+  ],
+  "explanation": "Cognito identity pools exchange a sign-in token for temporary AWS credentials scoped by an IAM role.",
+  "source": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-identity.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-mfa-condition",
+  "domain": 1,
+  "text": "An IAM policy should allow terminating instances only when the user signed in with MFA. What makes this possible?",
+  "choices": [
+   {
+    "text": "A condition on aws:MultiFactorAuthPresent in the policy",
+    "correct": true,
+    "why": "Evaluates whether MFA was used for the session."
+   },
+   {
+    "text": "A bucket policy that only accepts requests from the office network",
+    "correct": false,
+    "why": "Restricts the source, it does not check MFA."
+   },
+   {
+    "text": "An IAM password policy that requires 20-character passwords",
+    "correct": false,
+    "why": "Strengthens passwords, it does not prove a second factor."
+   },
+   {
+    "text": "A security group rule that allows only the admin team",
+    "correct": false,
+    "why": "Security groups filter network traffic, not API calls."
+   }
+  ],
+  "explanation": "The aws:MultiFactorAuthPresent condition key lets a policy require MFA for chosen actions.",
+  "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-explicit-deny",
+  "domain": 1,
+  "text": "A user's IAM policy allows s3:DeleteObject, but an SCP on the account denies it. What happens when the user tries to delete an object?",
+  "choices": [
+   {
+    "text": "The request is denied",
+    "correct": true,
+    "why": "An explicit deny overrides any allow."
+   },
+   {
+    "text": "The request succeeds because the user policy allows it",
+    "correct": false,
+    "why": "Allows never override an explicit deny."
+   },
+   {
+    "text": "The newest policy wins",
+    "correct": false,
+    "why": "Evaluation does not depend on policy age."
+   },
+   {
+    "text": "The request succeeds if the user uses MFA",
+    "correct": false,
+    "why": "MFA does not override a deny."
+   }
+  ],
+  "explanation": "An explicit deny always wins. The request is denied even if another policy allows it.",
+  "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-permission-boundary",
+  "domain": 1,
+  "text": "Developers may create IAM roles for their applications, but those roles must never exceed a set of approved permissions. What should the company use?",
+  "choices": [
+   {
+    "text": "A permissions boundary that developers must attach to new roles",
+    "correct": true,
+    "why": "Caps what created roles can do."
+   },
+   {
+    "text": "A service control policy attached to the developers' IAM group",
+    "correct": false,
+    "why": "SCPs apply to accounts and OUs, not to a group of users."
+   },
+   {
+    "text": "An IAM password policy that requires long passwords and rotation",
+    "correct": false,
+    "why": "Controls passwords, not what roles may do."
+   },
+   {
+    "text": "A resource tag that every new role must carry",
+    "correct": false,
+    "why": "Tags describe resources, they do not cap permissions on their own."
+   }
+  ],
+  "explanation": "A permissions boundary sets the maximum permissions an identity-based policy can give to a role or user. Requiring the boundary when roles are created keeps new roles inside the limit.",
+  "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-bucket-vpce",
+  "domain": 1,
+  "text": "A bucket must only accept requests that come through one specific VPC endpoint. How is this enforced?",
+  "choices": [
+   {
+    "text": "A bucket policy with a condition on aws:SourceVpce",
+    "correct": true,
+    "why": "Rejects requests from any other path."
+   },
+   {
+    "text": "A security group attached to the bucket that allows only the VPC",
+    "correct": false,
+    "why": "Buckets do not have security groups."
+   },
+   {
+    "text": "A network ACL attached to the bucket's Region",
+    "correct": false,
+    "why": "NACLs apply to subnets."
+   },
+   {
+    "text": "S3 Transfer Acceleration enabled on the bucket",
+    "correct": false,
+    "why": "Speeds up transfers and does not restrict the source."
+   }
+  ],
+  "explanation": "A bucket policy can deny requests unless the aws:SourceVpce condition key matches the endpoint's ID.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-bucket-policies-vpc-endpoint.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-block-public-access",
+  "domain": 1,
+  "text": "A security team wants to make sure no bucket in an account can ever become public, even if someone adds a permissive policy by mistake. What should they do?",
+  "choices": [
+   {
+    "text": "Turn on S3 Block Public Access for the whole account",
+    "correct": true,
+    "why": "Overrides permissive ACLs and bucket policies."
+   },
+   {
+    "text": "Ask each team to review its buckets monthly",
+    "correct": false,
+    "why": "Manual and easy to miss."
+   },
+   {
+    "text": "Enable versioning on all buckets",
+    "correct": false,
+    "why": "Protects against overwrites, not exposure."
+   },
+   {
+    "text": "Enable S3 Transfer Acceleration",
+    "correct": false,
+    "why": "A speed feature, unrelated to exposure."
+   }
+  ],
+  "explanation": "S3 Block Public Access can be turned on at account level and overrides public ACLs and policies.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-policy-generation",
+  "domain": 1,
+  "text": "A team has run an application for months with broad permissions and wants a least-privilege policy based on what it actually did. Which feature helps?",
+  "choices": [
+   {
+    "text": "IAM Access Analyzer policy generation from CloudTrail activity",
+    "correct": true,
+    "why": "Builds a policy from real usage."
+   },
+   {
+    "text": "AWS Budgets reports on the role's activity and spend",
+    "correct": false,
+    "why": "Tracks cost, not the permissions that were used."
+   },
+   {
+    "text": "Amazon Inspector findings for the instances that use the role",
+    "correct": false,
+    "why": "Reports software vulnerabilities, not used permissions."
+   },
+   {
+    "text": "AWS Trusted Advisor cost optimization checks",
+    "correct": false,
+    "why": "Recommends savings, it does not generate IAM policies."
+   }
+  ],
+  "explanation": "IAM Access Analyzer can generate a policy from the activity in CloudTrail logs for a role or user.",
+  "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-access-analyzer-external",
+  "domain": 1,
+  "text": "A security engineer wants to find S3 buckets, roles and KMS keys that are shared with accounts outside the organization. Which service does this?",
+  "choices": [
+   {
+    "text": "IAM Access Analyzer",
+    "correct": true,
+    "why": "Reports resources shared with external principals."
+   },
+   {
+    "text": "Amazon Macie",
+    "correct": false,
+    "why": "Finds sensitive data in S3, not external sharing of all resource types."
+   },
+   {
+    "text": "AWS Shield",
+    "correct": false,
+    "why": "DDoS protection."
+   },
+   {
+    "text": "Amazon Route 53",
+    "correct": false,
+    "why": "DNS service."
+   }
+  ],
+  "explanation": "IAM Access Analyzer uses automated reasoning to find resources that can be reached from outside your zone of trust.",
+  "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-resource-policy",
+  "domain": 1,
+  "text": "An SQS queue in account A must accept messages from a service in account B without B assuming a role. What is the simplest option?",
+  "choices": [
+   {
+    "text": "A queue access policy that allows the account B principal",
+    "correct": true,
+    "why": "A resource-based policy grants cross-account access directly."
+   },
+   {
+    "text": "A VPC peering connection between the two accounts",
+    "correct": false,
+    "why": "Peering connects networks, it grants no API permissions."
+   },
+   {
+    "text": "An S3 bucket policy that allows the account B principal",
+    "correct": false,
+    "why": "Applies to S3 buckets, not SQS queues."
+   },
+   {
+    "text": "Turning on long polling for the queue in account A",
+    "correct": false,
+    "why": "Reduces empty receives, not access."
+   }
+  ],
+  "explanation": "A resource-based policy on the queue can name the account B principal. Many services support this for cross-account access.",
+  "source": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-basic-examples-of-sqs-policies.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-control-tower",
+  "domain": 1,
+  "text": "A company wants to set up a multi-account environment quickly with built-in guardrails and a landing zone. Which service helps?",
+  "choices": [
+   {
+    "text": "AWS Control Tower",
+    "correct": true,
+    "why": "Automates a landing zone with guardrails."
+   },
+   {
+    "text": "Amazon Cognito",
+    "correct": false,
+    "why": "Customer identity for applications."
+   },
+   {
+    "text": "AWS Snowball",
+    "correct": false,
+    "why": "Physical data transfer devices."
+   },
+   {
+    "text": "Amazon Kinesis",
+    "correct": false,
+    "why": "Streaming data service."
+   }
+  ],
+  "explanation": "AWS Control Tower sets up and governs a multi-account environment with a landing zone and preventive and detective controls.",
+  "source": "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html",
+  "task": "1.1"
+ },
+ {
+  "key": "saa-sg-stateful",
+  "domain": 1,
+  "text": "What is true about security groups compared with network ACLs?",
+  "choices": [
+   {
+    "text": "Security groups are stateful: return traffic for allowed requests is allowed automatically",
+    "correct": true,
+    "why": "A rule for inbound traffic also covers its replies."
+   },
+   {
+    "text": "Security groups support deny rules that override allow rules",
+    "correct": false,
+    "why": "Security groups contain allow rules only."
+   },
+   {
+    "text": "Network ACLs are stateful, so replies need no matching rule",
+    "correct": false,
+    "why": "Network ACLs are stateless: return traffic needs its own rule."
+   },
+   {
+    "text": "Security groups are attached to whole subnets and filter every instance in them",
+    "correct": false,
+    "why": "They attach to network interfaces; NACLs apply to subnets."
+   }
+  ],
+  "explanation": "Security groups are stateful and only allow rules. Network ACLs are stateless, support allow and deny rules, and apply to subnets.",
+  "source": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-nacl-deny-ip",
+  "domain": 1,
+  "text": "A specific IP address is attacking a public web tier. How can you block just that address at the subnet boundary?",
+  "choices": [
+   {
+    "text": "Add a deny rule for the IP in the subnet's network ACL",
+    "correct": true,
+    "why": "NACLs can explicitly deny."
+   },
+   {
+    "text": "Add a deny rule for the IP to the instances' security group",
+    "correct": false,
+    "why": "Security groups have no deny rules."
+   },
+   {
+    "text": "Delete the internet gateway until the attack stops",
+    "correct": false,
+    "why": "Takes the whole VPC offline."
+   },
+   {
+    "text": "Replace the subnet's route table with an empty one",
+    "correct": false,
+    "why": "Breaks traffic for everyone."
+   }
+  ],
+  "explanation": "Network ACLs support deny rules, so add a deny rule for that address. Security groups cannot deny.",
+  "source": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-sg-reference",
+  "domain": 1,
+  "text": "A three-tier app has web servers, app servers and a MySQL database. How should the database security group allow traffic?",
+  "choices": [
+   {
+    "text": "Allow 3306 from the app servers' security group",
+    "correct": true,
+    "why": "Follows the instances, no IP lists to maintain."
+   },
+   {
+    "text": "Allow 3306 from 0.0.0.0/0 so any client can connect",
+    "correct": false,
+    "why": "Opens the database to the internet."
+   },
+   {
+    "text": "Allow all traffic from the whole VPC CIDR range",
+    "correct": false,
+    "why": "Any resource in the VPC could connect."
+   },
+   {
+    "text": "Allow port 22 from the web servers' security group",
+    "correct": false,
+    "why": "Wrong port for MySQL."
+   }
+  ],
+  "explanation": "Allow port 3306 with the app tier's security group as the source. It keeps working when instances are added or replaced, and nothing else can connect.",
+  "source": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-nat-gateway",
+  "domain": 1,
+  "text": "Instances in a private subnet must download patches from the internet, and nothing from the internet may start a connection to them. What should be added?",
+  "choices": [
+   {
+    "text": "A NAT gateway in a public subnet and a route to it",
+    "correct": true,
+    "why": "Outbound only, no inbound connections."
+   },
+   {
+    "text": "Assign a public IP address to every instance in the subnet",
+    "correct": false,
+    "why": "Makes them reachable from the internet."
+   },
+   {
+    "text": "Create a VPC peering connection to a VPC with internet access",
+    "correct": false,
+    "why": "Peering does not provide internet access."
+   },
+   {
+    "text": "Attach a second internet gateway to the private subnet",
+    "correct": false,
+    "why": "A VPC has one internet gateway, and it would allow inbound traffic."
+   }
+  ],
+  "explanation": "A NAT gateway in a public subnet, with the private subnet's route table pointing to it, allows outbound-initiated traffic only.",
+  "source": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-gateway-endpoint",
+  "domain": 1,
+  "text": "Instances in private subnets read from S3 and the company wants to avoid NAT gateway charges for that traffic. What is the best fit?",
+  "choices": [
+   {
+    "text": "A gateway VPC endpoint for S3",
+    "correct": true,
+    "why": "No hourly or data processing charge, private path."
+   },
+   {
+    "text": "A bigger NAT gateway",
+    "correct": false,
+    "why": "Still charges for data processed."
+   },
+   {
+    "text": "An interface endpoint in every subnet",
+    "correct": false,
+    "why": "Works, but costs hourly per endpoint; S3 gateway endpoints are free."
+   },
+   {
+    "text": "An internet gateway on the private subnet",
+    "correct": false,
+    "why": "Exposes the subnet and is no longer private."
+   }
+  ],
+  "explanation": "A gateway VPC endpoint for S3 adds a route in the route table. It has no hourly charge and keeps traffic on the AWS network.",
+  "source": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-interface-endpoint",
+  "domain": 1,
+  "text": "Private instances must call the AWS Systems Manager API without any route to the internet. What should be created?",
+  "choices": [
+   {
+    "text": "Interface VPC endpoints for the service",
+    "correct": true,
+    "why": "Private IP addresses in the VPC, no internet needed."
+   },
+   {
+    "text": "A gateway endpoint for Systems Manager",
+    "correct": false,
+    "why": "Gateway endpoints exist only for S3 and DynamoDB."
+   },
+   {
+    "text": "A VPN to the AWS API",
+    "correct": false,
+    "why": "Unnecessary for AWS service access."
+   },
+   {
+    "text": "A public subnet for the instances",
+    "correct": false,
+    "why": "Puts them on the internet path."
+   }
+  ],
+  "explanation": "Interface VPC endpoints (AWS PrivateLink) give private IPs inside your subnets for services such as Systems Manager.",
+  "source": "https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-privatelink-service",
+  "domain": 1,
+  "text": "A company hosts a service behind a Network Load Balancer and wants customers' VPCs to reach it privately, without peering or exposing the whole network. What should it use?",
+  "choices": [
+   {
+    "text": "AWS PrivateLink with an endpoint service",
+    "correct": true,
+    "why": "Exposes one service, not the network."
+   },
+   {
+    "text": "VPC peering with every customer",
+    "correct": false,
+    "why": "Opens network-level access and needs non-overlapping CIDRs."
+   },
+   {
+    "text": "An internet-facing ALB with an open security group",
+    "correct": false,
+    "why": "Public exposure."
+   },
+   {
+    "text": "Direct Connect to each customer",
+    "correct": false,
+    "why": "A physical link, unrelated to service sharing."
+   }
+  ],
+  "explanation": "Create a VPC endpoint service backed by the NLB. Customers create an interface endpoint to it, and only that service is reachable.",
+  "source": "https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-waf-injection",
+  "domain": 1,
+  "text": "A web application behind an Application Load Balancer is hit by SQL injection and cross-site scripting attempts. Which service filters these requests?",
+  "choices": [
+   {
+    "text": "AWS WAF with managed rule groups",
+    "correct": true,
+    "why": "Filters web exploits at layer 7."
+   },
+   {
+    "text": "AWS Shield Standard alone",
+    "correct": false,
+    "why": "Protects against network and transport layer DDoS."
+   },
+   {
+    "text": "Security groups",
+    "correct": false,
+    "why": "Filter by port and IP, not request content."
+   },
+   {
+    "text": "Amazon Macie",
+    "correct": false,
+    "why": "Finds sensitive data in S3."
+   }
+  ],
+  "explanation": "AWS WAF inspects HTTP requests and blocks matching patterns. It attaches to CloudFront, ALB, API Gateway and other supported resources.",
+  "source": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-waf-rate",
+  "domain": 1,
+  "text": "How can a company slow down a single IP address that sends thousands of requests per minute to its website?",
+  "choices": [
+   {
+    "text": "A rate-based rule in AWS WAF",
+    "correct": true,
+    "why": "Blocks sources above a request threshold."
+   },
+   {
+    "text": "A larger EC2 instance type",
+    "correct": false,
+    "why": "Handles more load but does not limit abusers."
+   },
+   {
+    "text": "S3 Transfer Acceleration",
+    "correct": false,
+    "why": "Speeds up uploads to S3."
+   },
+   {
+    "text": "A Route 53 health check",
+    "correct": false,
+    "why": "Tests endpoint health."
+   }
+  ],
+  "explanation": "A rate-based rule in AWS WAF counts requests per IP over a window and blocks those above a limit.",
+  "source": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-shield-advanced",
+  "domain": 1,
+  "text": "Which service adds DDoS cost protection and access to a response team for critical internet-facing applications?",
+  "choices": [
+   {
+    "text": "AWS Shield Advanced",
+    "correct": true,
+    "why": "Paid tier with response team and cost protection."
+   },
+   {
+    "text": "AWS Shield Standard",
+    "correct": false,
+    "why": "Automatic and free, without those extras."
+   },
+   {
+    "text": "AWS Config",
+    "correct": false,
+    "why": "Records resource configuration."
+   },
+   {
+    "text": "AWS Artifact",
+    "correct": false,
+    "why": "Provides compliance reports."
+   }
+  ],
+  "explanation": "AWS Shield Advanced adds extra detection and mitigation, cost protection for scaling charges during attacks, and access to the Shield Response Team. Shield Standard is included at no extra charge.",
+  "source": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-overview.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-secrets-rotation",
+  "domain": 1,
+  "text": "An application needs database credentials that are rotated automatically without code changes to the rotation logic. Which service should store them?",
+  "choices": [
+   {
+    "text": "AWS Secrets Manager",
+    "correct": true,
+    "why": "Managed storage plus scheduled rotation."
+   },
+   {
+    "text": "An environment variable in the AMI",
+    "correct": false,
+    "why": "Baked into the image, hard to rotate."
+   },
+   {
+    "text": "A text file in a public S3 bucket",
+    "correct": false,
+    "why": "Exposes the credentials."
+   },
+   {
+    "text": "Amazon CloudFront",
+    "correct": false,
+    "why": "A content delivery network."
+   }
+  ],
+  "explanation": "AWS Secrets Manager stores secrets and can rotate them on a schedule, with built-in support for several databases.",
+  "source": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-parameter-store",
+  "domain": 1,
+  "text": "An application needs to read plain configuration values and a few encrypted strings, and automatic rotation is not required. Which is the lowest-cost choice?",
+  "choices": [
+   {
+    "text": "Systems Manager Parameter Store",
+    "correct": true,
+    "why": "Standard parameters are free, SecureString uses KMS."
+   },
+   {
+    "text": "Secrets Manager for every value",
+    "correct": false,
+    "why": "Charged per secret, worth it mainly when you need rotation."
+   },
+   {
+    "text": "A DynamoDB table with a custom encryption library",
+    "correct": false,
+    "why": "More to build and maintain."
+   },
+   {
+    "text": "A tagged EC2 instance",
+    "correct": false,
+    "why": "Tags are not secure storage."
+   }
+  ],
+  "explanation": "Systems Manager Parameter Store has no charge for standard parameters and supports SecureString values encrypted with KMS.",
+  "source": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-acm",
+  "domain": 1,
+  "text": "An ALB should serve HTTPS with a certificate that renews itself and costs nothing for the certificate. What should be used?",
+  "choices": [
+   {
+    "text": "A public certificate from AWS Certificate Manager",
+    "correct": true,
+    "why": "Free for integrated services, renewed automatically."
+   },
+   {
+    "text": "A self-signed certificate stored on each instance",
+    "correct": false,
+    "why": "Browsers do not trust it and renewal is manual."
+   },
+   {
+    "text": "An SSH key pair",
+    "correct": false,
+    "why": "Used for instance login, not for HTTPS."
+   },
+   {
+    "text": "A KMS key",
+    "correct": false,
+    "why": "Encrypts data, it is not a TLS certificate."
+   }
+  ],
+  "explanation": "AWS Certificate Manager issues public certificates for integrated services such as ALB and CloudFront, and renews them automatically.",
+  "source": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-guardduty",
+  "domain": 1,
+  "text": "A company wants continuous threat detection that analyzes CloudTrail events, VPC Flow Logs and DNS logs, without installing agents. Which service?",
+  "choices": [
+   {
+    "text": "Amazon GuardDuty",
+    "correct": true,
+    "why": "Managed threat detection with no agents."
+   },
+   {
+    "text": "AWS Config",
+    "correct": false,
+    "why": "Tracks configuration compliance, not threats."
+   },
+   {
+    "text": "Amazon Inspector",
+    "correct": false,
+    "why": "Scans for vulnerabilities."
+   },
+   {
+    "text": "AWS Trusted Advisor",
+    "correct": false,
+    "why": "Best-practice checks, not threat detection."
+   }
+  ],
+  "explanation": "Amazon GuardDuty analyzes these sources with threat intelligence and machine learning and reports findings.",
+  "source": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-inspector",
+  "domain": 1,
+  "text": "Which service scans EC2 instances and container images in ECR for known software vulnerabilities?",
+  "choices": [
+   {
+    "text": "Amazon Inspector",
+    "correct": true,
+    "why": "Vulnerability management for EC2, ECR images and Lambda."
+   },
+   {
+    "text": "Amazon GuardDuty",
+    "correct": false,
+    "why": "Detects threats in logs, not package vulnerabilities."
+   },
+   {
+    "text": "AWS WAF",
+    "correct": false,
+    "why": "Filters web requests."
+   },
+   {
+    "text": "Amazon Detective",
+    "correct": false,
+    "why": "Investigates findings, it does not scan workloads."
+   }
+  ],
+  "explanation": "Amazon Inspector scans workloads for software vulnerabilities and unintended network exposure.",
+  "source": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-macie",
+  "domain": 1,
+  "text": "A company stores customer files in S3 and must find which buckets contain personal data. Which service helps?",
+  "choices": [
+   {
+    "text": "Amazon Macie",
+    "correct": true,
+    "why": "Finds PII and other sensitive data in S3."
+   },
+   {
+    "text": "AWS Shield",
+    "correct": false,
+    "why": "DDoS protection."
+   },
+   {
+    "text": "Amazon Route 53",
+    "correct": false,
+    "why": "DNS."
+   },
+   {
+    "text": "AWS Direct Connect",
+    "correct": false,
+    "why": "Private network connection."
+   }
+  ],
+  "explanation": "Amazon Macie uses machine learning and pattern matching to discover sensitive data in S3.",
+  "source": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-session-manager",
+  "domain": 1,
+  "text": "Administrators need shell access to instances in private subnets without opening port 22 or running a bastion host. What should they use?",
+  "choices": [
+   {
+    "text": "AWS Systems Manager Session Manager",
+    "correct": true,
+    "why": "No inbound ports and every session can be logged."
+   },
+   {
+    "text": "Open port 22 to the internet",
+    "correct": false,
+    "why": "Exposes SSH to the world."
+   },
+   {
+    "text": "Share one key pair with the whole team",
+    "correct": false,
+    "why": "Hard to audit or revoke per person."
+   },
+   {
+    "text": "An internet-facing bastion with a static password",
+    "correct": false,
+    "why": "Still exposed and relies on a password."
+   }
+  ],
+  "explanation": "Systems Manager Session Manager gives browser or CLI shell access through the SSM agent, using IAM for access and logging sessions.",
+  "source": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-cloudfront-oac",
+  "domain": 1,
+  "text": "Files in a private S3 bucket should be reachable only through CloudFront, not directly. What is the recommended setup?",
+  "choices": [
+   {
+    "text": "Origin access control with a bucket policy allowing the distribution",
+    "correct": true,
+    "why": "CloudFront signs requests, direct access is denied."
+   },
+   {
+    "text": "Make the bucket public and keep the CloudFront URL secret",
+    "correct": false,
+    "why": "Anyone who finds the S3 URL can read the files."
+   },
+   {
+    "text": "Attach a security group to the bucket that allows only CloudFront",
+    "correct": false,
+    "why": "Buckets do not have security groups."
+   },
+   {
+    "text": "Turn on S3 versioning and require signed URLs from users",
+    "correct": false,
+    "why": "Versioning does not block direct S3 access."
+   }
+  ],
+  "explanation": "Use origin access control on the CloudFront distribution and a bucket policy that allows only that distribution. Direct S3 URLs then fail.",
+  "source": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-flow-logs",
+  "domain": 1,
+  "text": "Which feature records information about IP traffic going to and from network interfaces in a VPC?",
+  "choices": [
+   {
+    "text": "VPC Flow Logs",
+    "correct": true,
+    "why": "Metadata about IP traffic per interface."
+   },
+   {
+    "text": "AWS CloudTrail",
+    "correct": false,
+    "why": "Records API calls, not network traffic."
+   },
+   {
+    "text": "AWS Config",
+    "correct": false,
+    "why": "Records resource configuration changes."
+   },
+   {
+    "text": "Amazon Inspector",
+    "correct": false,
+    "why": "Vulnerability scanning."
+   }
+  ],
+  "explanation": "VPC Flow Logs capture accepted and rejected traffic metadata and can publish to CloudWatch Logs, S3 or Firehose.",
+  "source": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-security-hub",
+  "domain": 1,
+  "text": "A security team wants one place to see findings from GuardDuty, Inspector and other services across many accounts. Which service?",
+  "choices": [
+   {
+    "text": "AWS Security Hub",
+    "correct": true,
+    "why": "Central view of findings across accounts and services."
+   },
+   {
+    "text": "AWS Direct Connect",
+    "correct": false,
+    "why": "Network connectivity."
+   },
+   {
+    "text": "Amazon SQS",
+    "correct": false,
+    "why": "Message queuing."
+   },
+   {
+    "text": "AWS Batch",
+    "correct": false,
+    "why": "Batch computing."
+   }
+  ],
+  "explanation": "AWS Security Hub aggregates and prioritizes security findings and runs checks against standards.",
+  "source": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-network-firewall",
+  "domain": 1,
+  "text": "A VPC needs stateful inspection with domain-name filtering for outbound traffic, managed by AWS. Which service?",
+  "choices": [
+   {
+    "text": "AWS Network Firewall",
+    "correct": true,
+    "why": "Managed stateful rules and domain filtering for a VPC."
+   },
+   {
+    "text": "Security groups",
+    "correct": false,
+    "why": "Cannot filter by domain name."
+   },
+   {
+    "text": "Amazon Macie",
+    "correct": false,
+    "why": "Data discovery in S3."
+   },
+   {
+    "text": "AWS Artifact",
+    "correct": false,
+    "why": "Compliance document portal."
+   }
+  ],
+  "explanation": "AWS Network Firewall is a managed stateful firewall and intrusion prevention service for VPCs, with domain list filtering.",
+  "source": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html",
+  "task": "1.2"
+ },
+ {
+  "key": "saa-kms-cmk",
+  "domain": 1,
+  "text": "A company needs to control a key's policy, enable rotation and see every use of the key in CloudTrail. Which key type fits?",
+  "choices": [
+   {
+    "text": "A customer managed KMS key",
+    "correct": true,
+    "why": "You control policy, rotation and can audit usage."
+   },
+   {
+    "text": "An AWS owned key",
+    "correct": false,
+    "why": "Fully managed by AWS, with no visibility or control for you."
+   },
+   {
+    "text": "An unencrypted volume",
+    "correct": false,
+    "why": "No key at all."
+   },
+   {
+    "text": "An SSH key pair",
+    "correct": false,
+    "why": "Used for instance login."
+   }
+  ],
+  "explanation": "A customer managed KMS key lets you set the key policy and rotation, and its use is logged in CloudTrail.",
+  "source": "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html",
+  "task": "1.3"
+ },
+ {
+  "key": "saa-s3-default-sse",
+  "domain": 1,
+  "text": "A team uploads new objects to S3 without choosing any encryption setting. How are the objects stored?",
+  "choices": [
+   {
+    "text": "Encrypted at rest with SSE-S3 by default",
+    "correct": true,
+    "why": "Applied automatically to new objects."
+   },
+   {
+    "text": "Unencrypted until someone enables encryption",
+    "correct": false,
+    "why": "Encryption by default has applied since 2023."
+   },
+   {
+    "text": "Encrypted with a key held by the uploader",
+    "correct": false,
+    "why": "That would be client-side encryption, which was not requested."
+   },
+   {
+    "text": "Stored in plaintext in the Glacier tier",
+    "correct": false,
+    "why": "Storage class does not decide encryption."
+   }
+  ],
+  "explanation": "Amazon S3 encrypts all new objects by default with server-side encryption using S3 managed keys (SSE-S3).",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-bucket-encryption.html",
+  "task": "1.3"
+ },
+ {
+  "key": "saa-sse-kms-audit",
+  "domain": 1,
+  "text": "A compliance rule says every decrypt of sensitive S3 objects must appear in an audit log. Which encryption option supports this?",
+  "choices": [
+   {
+    "text": "SSE-KMS with a KMS key",
+    "correct": true,
+    "why": "Key usage appears in CloudTrail."
+   },
+   {
+    "text": "SSE-S3",
+    "correct": false,
+    "why": "Keys are managed by S3 and not visible in your logs."
+   },
+   {
+    "text": "No encryption with a private bucket",
+    "correct": false,
+    "why": "Does not meet an encryption and audit rule."
+   },
+   {
+    "text": "Compressing the objects",
+    "correct": false,
+    "why": "Compression is not encryption."
+   }
+  ],
+  "explanation": "SSE-KMS uses a KMS key, and each use of the key is logged in CloudTrail. SSE-S3 does not give per-request key audit.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html",
+  "task": "1.3"
+ },
+ {
+  "key": "saa-ebs-encryption",
+  "domain": 1,
+  "text": "Which is true when you create an encrypted EBS volume?",
+  "choices": [
+   {
+    "text": "Snapshots of the volume are encrypted too",
+    "correct": true,
+    "why": "Encryption carries over to snapshots and volumes restored from them."
+   },
+   {
+    "text": "Snapshots are always unencrypted",
+    "correct": false,
+    "why": "They inherit encryption from the volume."
+   },
+   {
+    "text": "Encryption slows the volume to HDD speed",
+    "correct": false,
+    "why": "Encryption does not change the volume type."
+   },
+   {
+    "text": "Only the root volume can be encrypted",
+    "correct": false,
+    "why": "Data volumes can be encrypted as well."
+   }
+  ],
+  "explanation": "Data at rest, data moving between the volume and the instance, snapshots and volumes created from the snapshots are all encrypted.",
+  "source": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html",
+  "task": "1.3"
+ },
+ {
+  "key": "saa-rds-encrypt-existing",
+  "domain": 1,
+  "text": "An existing RDS DB instance was created without encryption. How can it be encrypted?",
+  "choices": [
+   {
+    "text": "Snapshot it, copy the snapshot with encryption, and restore from the copy",
+    "correct": true,
+    "why": "The supported path for an existing unencrypted instance."
+   },
+   {
+    "text": "Modify the DB instance settings and turn on encryption while it runs",
+    "correct": false,
+    "why": "Encryption can only be chosen when an instance is created."
+   },
+   {
+    "text": "Attach an encrypted EBS volume to the DB instance and move the data",
+    "correct": false,
+    "why": "RDS storage is managed by the service, you cannot attach volumes."
+   },
+   {
+    "text": "Turn on default encryption for the S3 bucket that holds its backups",
+    "correct": false,
+    "why": "Does not change how the database storage is encrypted."
+   }
+  ],
+  "explanation": "You cannot turn on encryption for an existing instance. Take a snapshot, copy it with encryption enabled, and restore a new instance from the copy.",
+  "source": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html",
+  "task": "1.3"
+ },
+ {
+  "key": "saa-cloudhsm",
+  "domain": 1,
+  "text": "A company must use dedicated, single-tenant hardware security modules that only it controls, to generate and manage its keys. Which service?",
+  "choices": [
+   {
+    "text": "AWS CloudHSM",
+    "correct": true,
+    "why": "Dedicated HSMs under your control."
+   },
+   {
+    "text": "AWS Secrets Manager",
+    "correct": false,
+    "why": "Stores and rotates secrets, not an HSM."
+   },
+   {
+    "text": "AWS Certificate Manager",
+    "correct": false,
+    "why": "Manages TLS certificates."
+   },
+   {
+    "text": "Amazon Cognito",
+    "correct": false,
+    "why": "Customer identity service."
+   }
+  ],
+  "explanation": "AWS CloudHSM provides HSMs in your VPC where you control the keys. KMS is a managed multi-tenant service.",
+  "source": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html",
+  "task": "1.3"
+ },
+ {
+  "key": "saa-object-lock",
+  "domain": 1,
+  "text": "Regulations require that certain records in S3 cannot be deleted or overwritten by anyone for seven years. Which feature?",
+  "choices": [
+   {
+    "text": "S3 Object Lock in compliance mode with a seven-year retention",
+    "correct": true,
+    "why": "Write once, read many enforcement."
+   },
+   {
+    "text": "An S3 lifecycle rule that expires objects after seven years",
+    "correct": false,
+    "why": "Deletes objects, it does not protect them."
+   },
+   {
+    "text": "A bucket policy denying delete to one IAM user",
+    "correct": false,
+    "why": "Others, or admins, can still change the policy."
+   },
+   {
+    "text": "S3 Transfer Acceleration",
+    "correct": false,
+    "why": "A speed feature."
+   }
+  ],
+  "explanation": "S3 Object Lock in compliance mode with a retention period prevents deletion or overwrite, even by the root user, until retention ends.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+  "task": "1.3"
+ },
+ {
+  "key": "saa-versioning",
+  "domain": 1,
+  "text": "Users sometimes overwrite or delete important files in an S3 bucket by mistake. What lets the company recover earlier versions?",
+  "choices": [
+   {
+    "text": "Turn on S3 Versioning",
+    "correct": true,
+    "why": "Keeps previous versions and delete markers."
+   },
+   {
+    "text": "Turn on S3 Transfer Acceleration",
+    "correct": false,
+    "why": "Speeds up transfers only."
+   },
+   {
+    "text": "Use a larger bucket",
+    "correct": false,
+    "why": "Buckets have no size limit to change."
+   },
+   {
+    "text": "Use a placement group",
+    "correct": false,
+    "why": "An EC2 concept."
+   }
+  ],
+  "explanation": "S3 Versioning keeps every version of an object. A delete adds a marker and older versions stay recoverable.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html",
+  "task": "1.3"
+ },
+ {
+  "key": "saa-https-only",
+  "domain": 1,
+  "text": "How can a bucket policy make S3 refuse any request that does not use TLS?",
+  "choices": [
+   {
+    "text": "Deny requests when aws:SecureTransport is false",
+    "correct": true,
+    "why": "Rejects plain HTTP requests."
+   },
+   {
+    "text": "Turn on S3 Versioning so insecure requests can be undone",
+    "correct": false,
+    "why": "Versioning does not affect how requests are transported."
+   },
+   {
+    "text": "Attach a network ACL to the bucket that blocks port 80",
+    "correct": false,
+    "why": "NACLs apply to subnets, not buckets."
+   },
+   {
+    "text": "Enable Requester Pays so only paying requesters connect",
+    "correct": false,
+    "why": "Changes who pays, not how requests are made."
+   }
+  ],
+  "explanation": "Deny all actions when the aws:SecureTransport condition key is false.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+  "task": "1.3"
+ },
+ {
+  "key": "saa-kms-multiregion",
+  "domain": 1,
+  "text": "An application encrypts data in one Region and must decrypt the same ciphertext in another Region without re-encrypting. What helps?",
+  "choices": [
+   {
+    "text": "AWS KMS multi-Region keys",
+    "correct": true,
+    "why": "Same key material available in more than one Region."
+   },
+   {
+    "text": "A single-Region KMS key used from the other Region",
+    "correct": false,
+    "why": "A key can be used only in its own Region."
+   },
+   {
+    "text": "An AWS managed key in each Region",
+    "correct": false,
+    "why": "Separate keys with different key material."
+   },
+   {
+    "text": "A security group rule",
+    "correct": false,
+    "why": "Controls network traffic, not keys."
+   }
+  ],
+  "explanation": "KMS keys are Regional. Multi-Region keys share key material and ID across Regions so data encrypted in one can be decrypted in another.",
+  "source": "https://docs.aws.amazon.com/kms/latest/developerguide/multi-region-keys-overview.html",
+  "task": "1.3"
+ },
+ {
+  "key": "saa-kms-rotation",
+  "domain": 1,
+  "text": "Which kind of KMS key can use automatic key rotation?",
+  "choices": [
+   {
+    "text": "A symmetric encryption customer managed key",
+    "correct": true,
+    "why": "Supports automatic rotation."
+   },
+   {
+    "text": "An asymmetric key",
+    "correct": false,
+    "why": "Not rotated automatically."
+   },
+   {
+    "text": "A key with imported key material",
+    "correct": false,
+    "why": "Must be rotated manually."
+   },
+   {
+    "text": "A key stored in a custom key store backed by CloudHSM",
+    "correct": false,
+    "why": "Rotation is manual for these."
+   }
+  ],
+  "explanation": "Automatic rotation is available for symmetric encryption customer managed keys. Asymmetric keys and keys with imported key material are not rotated automatically.",
+  "source": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html",
+  "task": "1.3"
+ },
+ {
+  "key": "saa-backup-vault-lock",
+  "domain": 1,
+  "text": "How can a company make sure nobody, including administrators, can delete its backups before the retention period ends?",
+  "choices": [
+   {
+    "text": "AWS Backup Vault Lock",
+    "correct": true,
+    "why": "Backups cannot be deleted before retention ends."
+   },
+   {
+    "text": "A tag saying do not delete",
+    "correct": false,
+    "why": "Tags are informational."
+   },
+   {
+    "text": "Restricting only the root user",
+    "correct": false,
+    "why": "Other principals could still delete."
+   },
+   {
+    "text": "A CloudWatch alarm",
+    "correct": false,
+    "why": "Alerts after the fact, it does not prevent deletion."
+   }
+  ],
+  "explanation": "AWS Backup Vault Lock enforces a write-once, read-many state on backups in a vault.",
+  "source": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html",
+  "task": "1.3"
+ },
+ {
+  "key": "saa-presigned",
+  "domain": 1,
+  "text": "A user needs to download one private S3 object for the next 15 minutes without having AWS credentials. What is the simplest way?",
+  "choices": [
+   {
+    "text": "A presigned URL with a 15-minute expiry",
+    "correct": true,
+    "why": "Temporary access without sharing credentials."
+   },
+   {
+    "text": "Make the bucket public",
+    "correct": false,
+    "why": "Opens it to everyone permanently."
+   },
+   {
+    "text": "Email the account's access keys",
+    "correct": false,
+    "why": "Shares long-term credentials."
+   },
+   {
+    "text": "Copy the object to a new account",
+    "correct": false,
+    "why": "Unnecessary and slow."
+   }
+  ],
+  "explanation": "Generate a presigned URL for the object with a 15-minute expiry. Anyone holding the URL can access it until it expires.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+  "task": "1.3"
+ },
+ {
+  "key": "saa-dynamodb-encryption",
+  "domain": 1,
+  "text": "What is the encryption at rest default for Amazon DynamoDB tables?",
+  "choices": [
+   {
+    "text": "Always encrypted at rest, with a choice of key type",
+    "correct": true,
+    "why": "Cannot be disabled."
+   },
+   {
+    "text": "Unencrypted unless enabled at table creation",
+    "correct": false,
+    "why": "Encryption is always on."
+   },
+   {
+    "text": "Encrypted only on provisioned capacity tables",
+    "correct": false,
+    "why": "Applies to all tables."
+   },
+   {
+    "text": "Encrypted only when DAX is used",
+    "correct": false,
+    "why": "DAX is a cache, unrelated."
+   }
+  ],
+  "explanation": "All DynamoDB tables are encrypted at rest. You choose which type of key protects them, but you cannot turn encryption off.",
+  "source": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/EncryptionAtRest.html",
+  "task": "1.3"
+ },
+ {
+  "key": "saa-cloudtrail-integrity",
+  "domain": 1,
+  "text": "Auditors need proof that CloudTrail log files were not altered after delivery. Which feature helps?",
+  "choices": [
+   {
+    "text": "CloudTrail log file integrity validation",
+    "correct": true,
+    "why": "Digest files let you verify logs were not changed."
+   },
+   {
+    "text": "S3 Transfer Acceleration on the log bucket",
+    "correct": false,
+    "why": "Speeds up transfers, does not prove integrity."
+   },
+   {
+    "text": "VPC Flow Logs delivered to the same bucket",
+    "correct": false,
+    "why": "A different log source."
+   },
+   {
+    "text": "Route 53 health checks on the log endpoint",
+    "correct": false,
+    "why": "Monitors endpoints."
+   }
+  ],
+  "explanation": "CloudTrail log file integrity validation creates digest files with hashes and signatures so you can check that logs were not modified.",
+  "source": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html",
+  "task": "1.3"
+ },
+ {
+  "key": "saa-config-rules",
+  "domain": 1,
+  "text": "A company wants to be alerted when someone creates an unencrypted EBS volume. Which service evaluates resource configuration against rules?",
+  "choices": [
+   {
+    "text": "AWS Config rules",
+    "correct": true,
+    "why": "Evaluates configuration continuously against desired state."
+   },
+   {
+    "text": "AWS Snowball",
+    "correct": false,
+    "why": "Moves data physically."
+   },
+   {
+    "text": "Amazon Polly",
+    "correct": false,
+    "why": "Text to speech."
+   },
+   {
+    "text": "AWS Batch",
+    "correct": false,
+    "why": "Runs batch jobs."
+   }
+  ],
+  "explanation": "AWS Config records resource configuration and uses rules, such as encrypted-volumes, to flag non-compliant resources.",
+  "source": "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html",
+  "task": "1.3"
+ },
+ {
+  "key": "saa-sqs-buffer",
+  "domain": 2,
+  "text": "A web tier sometimes sends bursts of orders that overwhelm the order-processing servers. How can the system absorb the bursts without losing orders?",
+  "choices": [
+   {
+    "text": "Place an Amazon SQS queue between the web tier and the processors",
+    "correct": true,
+    "why": "Decouples the tiers and buffers bursts."
+   },
+   {
+    "text": "Have the web tier call the processors directly and retry on errors",
+    "correct": false,
+    "why": "Tight coupling: bursts still overload the processors."
+   },
+   {
+    "text": "Increase the instance size of the web tier",
+    "correct": false,
+    "why": "Does not help the processors behind it."
+   },
+   {
+    "text": "Hold orders in memory on the web servers until processed",
+    "correct": false,
+    "why": "Lost if a server fails."
+   }
+  ],
+  "explanation": "Put an SQS queue between the tiers. The web tier writes messages and the processors read at their own pace, and the queue length can drive scaling.",
+  "source": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-sqs-visibility",
+  "domain": 2,
+  "text": "Some SQS messages are processed twice because a job takes longer than the queue's visibility timeout. What is the best fix?",
+  "choices": [
+   {
+    "text": "Raise the visibility timeout above the longest processing time",
+    "correct": true,
+    "why": "The message stays hidden until the job completes."
+   },
+   {
+    "text": "Lower the visibility timeout so messages return to the queue sooner",
+    "correct": false,
+    "why": "Makes duplicate processing more likely."
+   },
+   {
+    "text": "Turn on long polling so consumers wait longer for messages",
+    "correct": false,
+    "why": "Reduces empty receives, not duplicate processing."
+   },
+   {
+    "text": "Move the consumers to a larger EC2 instance type",
+    "correct": false,
+    "why": "Does not change how long a message stays hidden."
+   }
+  ],
+  "explanation": "While a consumer works on a message it stays hidden for the visibility timeout. If processing takes longer, the message reappears. Set the timeout above the longest processing time.",
+  "source": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-sqs-dlq",
+  "domain": 2,
+  "text": "Some messages fail every time they are processed and keep blocking attention from healthy ones. What should be configured?",
+  "choices": [
+   {
+    "text": "A dead-letter queue with a maxReceiveCount",
+    "correct": true,
+    "why": "Moves repeatedly failing messages aside."
+   },
+   {
+    "text": "A longer message retention period",
+    "correct": false,
+    "why": "Keeps failing messages around longer."
+   },
+   {
+    "text": "Delay queues",
+    "correct": false,
+    "why": "Delay delivery, they do not isolate failures."
+   },
+   {
+    "text": "An SNS topic with no subscribers",
+    "correct": false,
+    "why": "Drops the messages."
+   }
+  ],
+  "explanation": "A dead-letter queue receives messages that were received more than the configured maxReceiveCount without being deleted, so they can be inspected separately.",
+  "source": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-sqs-fifo",
+  "domain": 2,
+  "text": "An application needs messages processed exactly in the order they were sent, with no duplicates. Which queue type fits?",
+  "choices": [
+   {
+    "text": "An SQS FIFO queue",
+    "correct": true,
+    "why": "Ordering and deduplication."
+   },
+   {
+    "text": "An SQS standard queue",
+    "correct": false,
+    "why": "Best-effort ordering and possible duplicates."
+   },
+   {
+    "text": "An SNS standard topic",
+    "correct": false,
+    "why": "Does not guarantee order."
+   },
+   {
+    "text": "Amazon S3 event notifications",
+    "correct": false,
+    "why": "Not an ordered queue."
+   }
+  ],
+  "explanation": "SQS FIFO queues keep order within a message group and support deduplication. Standard queues offer at-least-once delivery and best-effort ordering.",
+  "source": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-sqs-long-polling",
+  "domain": 2,
+  "text": "A consumer polls an SQS queue constantly and gets many empty responses, raising cost. What reduces this?",
+  "choices": [
+   {
+    "text": "Enable long polling with a wait time up to 20 seconds",
+    "correct": true,
+    "why": "Fewer empty receives and fewer requests."
+   },
+   {
+    "text": "Switch to short polling so receive calls return immediately",
+    "correct": false,
+    "why": "Returns empty responses more often."
+   },
+   {
+    "text": "Delete and recreate the queue every night to clear it",
+    "correct": false,
+    "why": "Loses messages and does not reduce empty responses."
+   },
+   {
+    "text": "Convert the queue to FIFO to reduce the number of receive calls",
+    "correct": false,
+    "why": "An ordering feature, unrelated to polling frequency."
+   }
+  ],
+  "explanation": "Long polling waits up to 20 seconds for a message to arrive, which cuts empty responses and API calls.",
+  "source": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-short-and-long-polling.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-sns-fanout",
+  "domain": 2,
+  "text": "When an order is placed, three separate systems must each receive the event and process it on their own. Which pattern fits?",
+  "choices": [
+   {
+    "text": "SNS topic with one SQS queue subscribed per system",
+    "correct": true,
+    "why": "Fan-out: every subscriber gets its own copy."
+   },
+   {
+    "text": "One shared SQS queue read by all three systems",
+    "correct": false,
+    "why": "Each message goes to only one consumer."
+   },
+   {
+    "text": "Three calls in sequence from the web tier",
+    "correct": false,
+    "why": "Tight coupling and slower."
+   },
+   {
+    "text": "A single RDS table they poll",
+    "correct": false,
+    "why": "Polling a database is fragile and does not scale as well."
+   }
+  ],
+  "explanation": "Publish to one SNS topic and subscribe an SQS queue for each system. Each queue gets a copy and works independently.",
+  "source": "https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-sns-filter",
+  "domain": 2,
+  "text": "Subscribers to an SNS topic should only receive messages about their own product line. How can this be done without extra code?",
+  "choices": [
+   {
+    "text": "Attach a filter policy to each subscription",
+    "correct": true,
+    "why": "Delivers only matching messages."
+   },
+   {
+    "text": "Create one topic and filter in every consumer's code",
+    "correct": false,
+    "why": "Works, but wastes deliveries and adds code."
+   },
+   {
+    "text": "Use a larger SNS topic",
+    "correct": false,
+    "why": "Topics have no size tiers."
+   },
+   {
+    "text": "Enable SQS long polling on the topic",
+    "correct": false,
+    "why": "Long polling applies to queues."
+   }
+  ],
+  "explanation": "Subscription filter policies let each subscriber receive only messages whose attributes match the policy.",
+  "source": "https://docs.aws.amazon.com/sns/latest/dg/sns-subscription-filter-policies.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-eventbridge",
+  "domain": 2,
+  "text": "A rule must start a Lambda function whenever an EC2 instance changes state, and also run a cleanup every night. Which service provides both?",
+  "choices": [
+   {
+    "text": "Amazon EventBridge rules",
+    "correct": true,
+    "why": "Event patterns and schedules in one service."
+   },
+   {
+    "text": "Amazon SQS",
+    "correct": false,
+    "why": "A queue, it does not match events by pattern."
+   },
+   {
+    "text": "AWS Direct Connect",
+    "correct": false,
+    "why": "Network connectivity."
+   },
+   {
+    "text": "Amazon Route 53",
+    "correct": false,
+    "why": "DNS."
+   }
+  ],
+  "explanation": "Amazon EventBridge matches events from AWS services with rules and can also run on a schedule.",
+  "source": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-step-functions",
+  "domain": 2,
+  "text": "A workflow has several steps with branching, retries and a wait for human approval. Which service coordinates it?",
+  "choices": [
+   {
+    "text": "AWS Step Functions",
+    "correct": true,
+    "why": "Visual workflows with built-in retries and branching."
+   },
+   {
+    "text": "A single long-running Lambda function",
+    "correct": false,
+    "why": "Limited to 15 minutes and hard to retry per step."
+   },
+   {
+    "text": "Amazon SNS",
+    "correct": false,
+    "why": "Publishes messages, it does not orchestrate."
+   },
+   {
+    "text": "AWS WAF",
+    "correct": false,
+    "why": "Web request filtering."
+   }
+  ],
+  "explanation": "AWS Step Functions orchestrates steps as a state machine, with retries, error handling, parallel branches and waiting.",
+  "source": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-lambda-reserved",
+  "domain": 2,
+  "text": "A Lambda function scales out so fast that it overwhelms a relational database. How can the maximum number of concurrent executions be limited?",
+  "choices": [
+   {
+    "text": "Set reserved concurrency on the function",
+    "correct": true,
+    "why": "Caps parallel executions."
+   },
+   {
+    "text": "Increase the function memory",
+    "correct": false,
+    "why": "Does not limit concurrency."
+   },
+   {
+    "text": "Disable the function's IAM role",
+    "correct": false,
+    "why": "Stops it from working at all."
+   },
+   {
+    "text": "Use a larger RDS instance only",
+    "correct": false,
+    "why": "May help, but does not cap the load."
+   }
+  ],
+  "explanation": "Reserved concurrency sets the maximum concurrency for a function. It also guarantees that capacity for the function.",
+  "source": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-apigw-throttle",
+  "domain": 2,
+  "text": "A backend must be protected from clients that send too many requests. Which API Gateway feature helps?",
+  "choices": [
+   {
+    "text": "Throttling limits and usage plans",
+    "correct": true,
+    "why": "Rate limits at the API layer."
+   },
+   {
+    "text": "Larger EBS volumes",
+    "correct": false,
+    "why": "Storage size does not limit requests."
+   },
+   {
+    "text": "A Direct Connect link",
+    "correct": false,
+    "why": "Network link."
+   },
+   {
+    "text": "An extra availability zone",
+    "correct": false,
+    "why": "Adds capacity, not limits."
+   }
+  ],
+  "explanation": "API Gateway can throttle requests per second and burst, and usage plans with API keys can set limits per client.",
+  "source": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-kinesis-streams",
+  "domain": 2,
+  "text": "Clickstream events must be ingested in real time, read by several applications independently, and replayed for 24 hours. Which service?",
+  "choices": [
+   {
+    "text": "Amazon Kinesis Data Streams",
+    "correct": true,
+    "why": "Ordered shards, multiple consumers and replay."
+   },
+   {
+    "text": "Amazon SQS standard queue",
+    "correct": false,
+    "why": "A message is consumed by one reader and then removed."
+   },
+   {
+    "text": "Amazon S3 Glacier",
+    "correct": false,
+    "why": "Archive storage."
+   },
+   {
+    "text": "AWS Snowball",
+    "correct": false,
+    "why": "Physical transfer device."
+   }
+  ],
+  "explanation": "Kinesis Data Streams keeps records for a retention period, lets many consumers read them, and supports replay.",
+  "source": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-asg-target-tracking",
+  "domain": 2,
+  "text": "An Auto Scaling group should keep average CPU utilization near 50 percent with little configuration. Which policy type?",
+  "choices": [
+   {
+    "text": "Target tracking scaling",
+    "correct": true,
+    "why": "Keeps a metric near a target value."
+   },
+   {
+    "text": "Manual scaling by an engineer",
+    "correct": false,
+    "why": "Not automatic."
+   },
+   {
+    "text": "A scheduled action only",
+    "correct": false,
+    "why": "Fixed times, not driven by load."
+   },
+   {
+    "text": "A lifecycle hook",
+    "correct": false,
+    "why": "Pauses instances during launch or terminate."
+   }
+  ],
+  "explanation": "A target tracking scaling policy adjusts capacity to keep a chosen metric close to a target, like a thermostat.",
+  "source": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-asg-scheduled",
+  "domain": 2,
+  "text": "Traffic reliably triples every weekday at 9:00. Which scaling approach prepares capacity in advance?",
+  "choices": [
+   {
+    "text": "Scheduled scaling actions",
+    "correct": true,
+    "why": "Add capacity before the known peak."
+   },
+   {
+    "text": "Waiting for the CPU alarm to fire",
+    "correct": false,
+    "why": "Reacts after users already feel the load."
+   },
+   {
+    "text": "A bigger database",
+    "correct": false,
+    "why": "Does not address web tier capacity."
+   },
+   {
+    "text": "A weighted Route 53 record",
+    "correct": false,
+    "why": "Splits traffic, does not add capacity."
+   }
+  ],
+  "explanation": "Scheduled scaling changes capacity at set times, which suits predictable patterns.",
+  "source": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-alb-path",
+  "domain": 2,
+  "text": "One domain must send /api/* to a fleet of API servers and /images/* to a different fleet. Which load balancer feature?",
+  "choices": [
+   {
+    "text": "An Application Load Balancer with path-based rules",
+    "correct": true,
+    "why": "Layer 7 routing to target groups."
+   },
+   {
+    "text": "A Network Load Balancer with two listeners",
+    "correct": false,
+    "why": "Works at layer 4 and cannot match on URL paths."
+   },
+   {
+    "text": "A Gateway Load Balancer in front of both fleets",
+    "correct": false,
+    "why": "Meant for inserting network appliances."
+   },
+   {
+    "text": "Route 53 simple routing with two records",
+    "correct": false,
+    "why": "DNS cannot route by URL path."
+   }
+  ],
+  "explanation": "An Application Load Balancer supports path-based routing with listener rules that forward to different target groups.",
+  "source": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-nlb",
+  "domain": 2,
+  "text": "A game needs a load balancer for TCP and UDP traffic, extremely low latency and static IP addresses per Availability Zone. Which?",
+  "choices": [
+   {
+    "text": "A Network Load Balancer",
+    "correct": true,
+    "why": "Layer 4, low latency, static IPs."
+   },
+   {
+    "text": "An Application Load Balancer",
+    "correct": false,
+    "why": "Layer 7 HTTP and HTTPS routing."
+   },
+   {
+    "text": "A Classic Load Balancer",
+    "correct": false,
+    "why": "Legacy option."
+   },
+   {
+    "text": "Amazon CloudFront",
+    "correct": false,
+    "why": "Content delivery network."
+   }
+  ],
+  "explanation": "A Network Load Balancer works at layer 4, handles millions of requests per second and provides a static IP per AZ.",
+  "source": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-stateless-session",
+  "domain": 2,
+  "text": "Users are signed out whenever Auto Scaling removes an instance, because sessions live in instance memory. How should this be fixed?",
+  "choices": [
+   {
+    "text": "Store sessions in a shared service such as ElastiCache or DynamoDB",
+    "correct": true,
+    "why": "Any instance can serve any user."
+   },
+   {
+    "text": "Disable Auto Scaling so instances are never removed",
+    "correct": false,
+    "why": "Gives up elasticity and resilience."
+   },
+   {
+    "text": "Move to larger instances so scale-in is less frequent",
+    "correct": false,
+    "why": "Instances can still be replaced or fail."
+   },
+   {
+    "text": "Turn on termination protection for every instance in the group",
+    "correct": false,
+    "why": "Blocks scale-in and defeats Auto Scaling."
+   }
+  ],
+  "explanation": "Keep the web tier stateless by moving sessions to a shared store such as ElastiCache or DynamoDB.",
+  "source": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-elasticache",
+  "domain": 2,
+  "text": "A read-heavy application runs the same expensive database queries thousands of times a minute. What reduces load and latency?",
+  "choices": [
+   {
+    "text": "Cache results in Amazon ElastiCache",
+    "correct": true,
+    "why": "In-memory reads in microseconds."
+   },
+   {
+    "text": "Add more EBS volumes to the database",
+    "correct": false,
+    "why": "Does not reduce repeated queries."
+   },
+   {
+    "text": "Use Amazon Glacier for the data",
+    "correct": false,
+    "why": "Archive storage with slow retrieval."
+   },
+   {
+    "text": "Move the data to a tape library",
+    "correct": false,
+    "why": "Not an AWS performance option."
+   }
+  ],
+  "explanation": "Put an in-memory cache such as Amazon ElastiCache in front of the database and read from it first.",
+  "source": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-s3-event",
+  "domain": 2,
+  "text": "Images uploaded to an S3 bucket must be resized automatically, without any servers running. What should be used?",
+  "choices": [
+   {
+    "text": "An S3 event notification that triggers a Lambda function",
+    "correct": true,
+    "why": "Serverless processing on upload."
+   },
+   {
+    "text": "A cron job on a dedicated EC2 instance that polls the bucket",
+    "correct": false,
+    "why": "Needs a server running all the time."
+   },
+   {
+    "text": "An engineer who resizes the images by hand every hour",
+    "correct": false,
+    "why": "Not automatic."
+   },
+   {
+    "text": "An AWS Direct Connect link between the bucket and the processors",
+    "correct": false,
+    "why": "A network link, it does not trigger work."
+   }
+  ],
+  "explanation": "Configure an S3 event notification to invoke a Lambda function when an object is created.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-fargate",
+  "domain": 2,
+  "text": "A team wants to run containers on Amazon ECS without provisioning or patching the underlying servers. What should it choose?",
+  "choices": [
+   {
+    "text": "AWS Fargate launch type",
+    "correct": true,
+    "why": "Serverless compute for containers."
+   },
+   {
+    "text": "EC2 launch type",
+    "correct": false,
+    "why": "You manage and patch the instances."
+   },
+   {
+    "text": "Dedicated Hosts",
+    "correct": false,
+    "why": "Physical servers you manage."
+   },
+   {
+    "text": "AWS Snowball Edge",
+    "correct": false,
+    "why": "Physical edge device."
+   }
+  ],
+  "explanation": "AWS Fargate runs ECS and EKS tasks without you managing EC2 instances.",
+  "source": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-amazon-mq",
+  "domain": 2,
+  "text": "A company moves an on-premises application that uses the JMS and AMQP protocols and does not want to rewrite its messaging code. Which service?",
+  "choices": [
+   {
+    "text": "Amazon MQ",
+    "correct": true,
+    "why": "Managed broker with standard protocols."
+   },
+   {
+    "text": "Amazon SQS",
+    "correct": false,
+    "why": "Uses its own API, so code changes would be needed."
+   },
+   {
+    "text": "Amazon Kinesis Data Streams",
+    "correct": false,
+    "why": "Streaming service with its own API."
+   },
+   {
+    "text": "AWS Step Functions",
+    "correct": false,
+    "why": "Workflow orchestration."
+   }
+  ],
+  "explanation": "Amazon MQ is a managed broker for Apache ActiveMQ and RabbitMQ, compatible with standard protocols.",
+  "source": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/welcome.html",
+  "task": "2.1"
+ },
+ {
+  "key": "saa-asg-multi-az",
+  "domain": 2,
+  "text": "A web application must keep running if one Availability Zone fails. Which design achieves this?",
+  "choices": [
+   {
+    "text": "An Auto Scaling group across two or more AZs behind a load balancer",
+    "correct": true,
+    "why": "Survives the loss of one zone."
+   },
+   {
+    "text": "Many instances placed together in a single Availability Zone",
+    "correct": false,
+    "why": "One zone failure takes all of them down."
+   },
+   {
+    "text": "One very large instance with automatic recovery enabled",
+    "correct": false,
+    "why": "Still a single point of failure, and recovery takes time."
+   },
+   {
+    "text": "A cluster placement group in one Availability Zone",
+    "correct": false,
+    "why": "Placement groups tune latency, they do not add zone redundancy."
+   }
+  ],
+  "explanation": "Run instances in an Auto Scaling group that spans at least two AZs behind a load balancer. The load balancer stops sending traffic to the failed zone.",
+  "source": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-rds-multi-az",
+  "domain": 2,
+  "text": "A production database needs automatic failover if its Availability Zone fails, with no data loss. What should be enabled?",
+  "choices": [
+   {
+    "text": "RDS Multi-AZ deployment",
+    "correct": true,
+    "why": "Synchronous standby with automatic failover."
+   },
+   {
+    "text": "An RDS read replica in the same AZ",
+    "correct": false,
+    "why": "Asynchronous and not meant for failover here."
+   },
+   {
+    "text": "Daily snapshots only",
+    "correct": false,
+    "why": "Restoring takes time and loses recent data."
+   },
+   {
+    "text": "A larger instance class",
+    "correct": false,
+    "why": "More power, not more availability."
+   }
+  ],
+  "explanation": "RDS Multi-AZ keeps a synchronous standby in another AZ and fails over automatically.",
+  "source": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-read-replica",
+  "domain": 2,
+  "text": "A reporting workload slows down the primary RDS database. What reduces the load while keeping reports reasonably fresh?",
+  "choices": [
+   {
+    "text": "Create a read replica and point reports at it",
+    "correct": true,
+    "why": "Offloads reads from the primary."
+   },
+   {
+    "text": "Enable Multi-AZ and query the standby",
+    "correct": false,
+    "why": "In a standard Multi-AZ instance deployment the standby cannot serve reads."
+   },
+   {
+    "text": "Delete old data weekly",
+    "correct": false,
+    "why": "Does not address the load."
+   },
+   {
+    "text": "Switch to instance store",
+    "correct": false,
+    "why": "Not available for RDS and would lose data."
+   }
+  ],
+  "explanation": "Read replicas copy data asynchronously and can serve read-only queries, taking load off the primary.",
+  "source": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-aurora-storage",
+  "domain": 2,
+  "text": "How does Amazon Aurora store its data to survive failures?",
+  "choices": [
+   {
+    "text": "Six copies of data across three AZs",
+    "correct": true,
+    "why": "Tolerates the loss of a whole AZ."
+   },
+   {
+    "text": "One copy on the instance's local disk",
+    "correct": false,
+    "why": "Would be lost with the instance."
+   },
+   {
+    "text": "Two copies in one AZ",
+    "correct": false,
+    "why": "Not zone-resilient."
+   },
+   {
+    "text": "Daily copies to tape",
+    "correct": false,
+    "why": "Not how Aurora stores data."
+   }
+  ],
+  "explanation": "Aurora keeps six copies of the data across three Availability Zones in a shared cluster volume that is self-healing.",
+  "source": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-aurora-global",
+  "domain": 2,
+  "text": "A company needs a disaster recovery database in another Region with replication lag typically under a second and fast promotion. Which feature?",
+  "choices": [
+   {
+    "text": "Aurora Global Database",
+    "correct": true,
+    "why": "Cross-Region replication at the storage layer."
+   },
+   {
+    "text": "RDS automated backups in the same Region",
+    "correct": false,
+    "why": "Do not provide a live copy elsewhere."
+   },
+   {
+    "text": "A single-AZ read replica",
+    "correct": false,
+    "why": "Same Region and no promotion plan."
+   },
+   {
+    "text": "An S3 lifecycle rule",
+    "correct": false,
+    "why": "Object storage feature."
+   }
+  ],
+  "explanation": "Aurora Global Database replicates storage to secondary Regions with typical lag under a second, and a secondary can be promoted.",
+  "source": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-dynamodb-global",
+  "domain": 2,
+  "text": "A DynamoDB-backed application needs reads and writes in two Regions, with each Region able to continue if the other fails. Which feature?",
+  "choices": [
+   {
+    "text": "DynamoDB global tables",
+    "correct": true,
+    "why": "Multi-active replication across Regions."
+   },
+   {
+    "text": "DynamoDB TTL",
+    "correct": false,
+    "why": "Expires items."
+   },
+   {
+    "text": "DynamoDB Accelerator (DAX)",
+    "correct": false,
+    "why": "An in-memory cache, not cross-Region replication."
+   },
+   {
+    "text": "A local secondary index",
+    "correct": false,
+    "why": "Another way to query the same table."
+   }
+  ],
+  "explanation": "Global tables replicate across Regions with multi-Region, multi-active writes.",
+  "source": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-s3-crr",
+  "domain": 2,
+  "text": "Objects written in one Region must be copied automatically to a bucket in another Region for resilience. What is needed?",
+  "choices": [
+   {
+    "text": "Cross-Region Replication, with versioning on both buckets",
+    "correct": true,
+    "why": "Copies new objects automatically."
+   },
+   {
+    "text": "An S3 Lifecycle transition rule that targets the other Region's bucket",
+    "correct": false,
+    "why": "Lifecycle rules change storage class or expire objects, they do not copy."
+   },
+   {
+    "text": "S3 Transfer Acceleration enabled on the source bucket",
+    "correct": false,
+    "why": "Speeds up uploads, it does not replicate objects."
+   },
+   {
+    "text": "A bucket policy that lets the other Region's account read the objects",
+    "correct": false,
+    "why": "Grants access but does not make a copy."
+   }
+  ],
+  "explanation": "S3 Replication copies new objects to a destination bucket. Versioning must be enabled on both buckets.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-route53-failover",
+  "domain": 2,
+  "text": "A primary site should receive all traffic, and DNS should switch to a standby site when the primary fails its health check. Which routing policy?",
+  "choices": [
+   {
+    "text": "Failover routing with a health check",
+    "correct": true,
+    "why": "Switches DNS answers when the primary is unhealthy."
+   },
+   {
+    "text": "Weighted routing with equal weights",
+    "correct": false,
+    "why": "Keeps sending half of the traffic to the failed site unless health checks are tied in."
+   },
+   {
+    "text": "Geolocation routing",
+    "correct": false,
+    "why": "Chooses by user location."
+   },
+   {
+    "text": "Simple routing",
+    "correct": false,
+    "why": "No health-based switch."
+   }
+  ],
+  "explanation": "Failover routing with a Route 53 health check on the primary returns the secondary record when the primary is unhealthy.",
+  "source": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-failover.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-route53-latency",
+  "domain": 2,
+  "text": "An application runs in two Regions and users should be sent to the Region that gives them the lowest network latency. Which policy?",
+  "choices": [
+   {
+    "text": "Latency-based routing",
+    "correct": true,
+    "why": "Chooses the lowest-latency Region."
+   },
+   {
+    "text": "Geolocation routing",
+    "correct": false,
+    "why": "Based on the user's location, not measured latency."
+   },
+   {
+    "text": "Failover routing",
+    "correct": false,
+    "why": "For active-passive setups."
+   },
+   {
+    "text": "Multivalue answer routing",
+    "correct": false,
+    "why": "Returns several healthy IPs, not the fastest."
+   }
+  ],
+  "explanation": "Latency-based routing answers with the Region that has the lowest measured latency for the user.",
+  "source": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-latency.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-route53-weighted",
+  "domain": 2,
+  "text": "A team wants to send 5 percent of traffic to a new version of an application and increase it gradually. Which Route 53 policy?",
+  "choices": [
+   {
+    "text": "Weighted routing",
+    "correct": true,
+    "why": "Controls the share of traffic per record."
+   },
+   {
+    "text": "Latency routing",
+    "correct": false,
+    "why": "Chooses by latency."
+   },
+   {
+    "text": "Geoproximity routing with no bias",
+    "correct": false,
+    "why": "Chooses by distance."
+   },
+   {
+    "text": "Failover routing",
+    "correct": false,
+    "why": "Only moves traffic when something fails."
+   }
+  ],
+  "explanation": "Weighted routing splits traffic by the weights you assign, which suits gradual rollouts.",
+  "source": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-dr-pilot-light",
+  "domain": 2,
+  "text": "A DR plan keeps data replicated and the core infrastructure ready but switched off, and scales it out during a disaster. Which strategy is this?",
+  "choices": [
+   {
+    "text": "Pilot light",
+    "correct": true,
+    "why": "Core data stays current, the rest is started on demand."
+   },
+   {
+    "text": "Backup and restore",
+    "correct": false,
+    "why": "Restores everything from backups, which is slower."
+   },
+   {
+    "text": "Multi-site active/active",
+    "correct": false,
+    "why": "Runs full capacity in more than one place."
+   },
+   {
+    "text": "Warm standby",
+    "correct": false,
+    "why": "Keeps a scaled-down but fully working copy running."
+   }
+  ],
+  "explanation": "Pilot light keeps a minimal core running or ready, such as replicated data, and provisions the rest when needed. Recovery takes tens of minutes.",
+  "source": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-dr-backup-restore",
+  "domain": 2,
+  "text": "A non-critical system can tolerate hours of downtime and the company wants the lowest DR cost. Which strategy?",
+  "choices": [
+   {
+    "text": "Backup and restore",
+    "correct": true,
+    "why": "Lowest cost, recovery measured in hours."
+   },
+   {
+    "text": "Multi-site active/active",
+    "correct": false,
+    "why": "Highest cost."
+   },
+   {
+    "text": "Warm standby",
+    "correct": false,
+    "why": "Continuous running costs."
+   },
+   {
+    "text": "Pilot light",
+    "correct": false,
+    "why": "More cost than backups alone, because core resources are kept ready."
+   }
+  ],
+  "explanation": "Backup and restore is the cheapest option and has the longest recovery time, because infrastructure is rebuilt from backups.",
+  "source": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-dr-active-active",
+  "domain": 2,
+  "text": "A critical payments system needs near-zero downtime and near-zero data loss if a Region fails. Which DR strategy fits?",
+  "choices": [
+   {
+    "text": "Multi-site active/active",
+    "correct": true,
+    "why": "Full capacity in several Regions all the time."
+   },
+   {
+    "text": "Backup and restore",
+    "correct": false,
+    "why": "Hours to recover."
+   },
+   {
+    "text": "Pilot light",
+    "correct": false,
+    "why": "Tens of minutes to scale out."
+   },
+   {
+    "text": "A single large instance with snapshots",
+    "correct": false,
+    "why": "Nowhere near the target."
+   }
+  ],
+  "explanation": "Multi-site active/active serves traffic from more than one Region at the same time, so a Region failure has little effect.",
+  "source": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-rpo-rto",
+  "domain": 2,
+  "text": "What does the recovery point objective (RPO) describe?",
+  "choices": [
+   {
+    "text": "The maximum acceptable data loss, measured in time",
+    "correct": true,
+    "why": "For example, losing at most five minutes of data."
+   },
+   {
+    "text": "The maximum acceptable time to restore the service",
+    "correct": false,
+    "why": "That is the recovery time objective (RTO)."
+   },
+   {
+    "text": "The monthly cost of running the standby environment",
+    "correct": false,
+    "why": "Cost is a separate decision."
+   },
+   {
+    "text": "The number of backup copies that must be retained",
+    "correct": false,
+    "why": "A retention choice, not an objective."
+   }
+  ],
+  "explanation": "RPO is the maximum acceptable amount of data loss measured in time. RTO is how long recovery may take.",
+  "source": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-efs-multi-az",
+  "domain": 2,
+  "text": "Several instances in different Availability Zones need to share one POSIX file system that stays available if a zone fails. What fits?",
+  "choices": [
+   {
+    "text": "Amazon EFS with a Regional file system",
+    "correct": true,
+    "why": "Shared, multi-AZ file storage."
+   },
+   {
+    "text": "An EBS volume attached to one instance",
+    "correct": false,
+    "why": "Tied to one AZ and, in general, to one instance."
+   },
+   {
+    "text": "Instance store volumes",
+    "correct": false,
+    "why": "Lost when the instance stops or fails."
+   },
+   {
+    "text": "S3 Glacier Deep Archive",
+    "correct": false,
+    "why": "Archive storage, not a file system."
+   }
+  ],
+  "explanation": "Amazon EFS Regional file systems store data redundantly across multiple AZs and can be mounted by instances in those zones.",
+  "source": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-ebs-az",
+  "domain": 2,
+  "text": "An EBS volume in one Availability Zone must be used in another. What is the way to do this?",
+  "choices": [
+   {
+    "text": "Create a snapshot and restore it as a new volume in the other AZ",
+    "correct": true,
+    "why": "Snapshots are stored regionally."
+   },
+   {
+    "text": "Attach the volume directly to an instance in another AZ",
+    "correct": false,
+    "why": "Not possible across zones."
+   },
+   {
+    "text": "Change the volume's AZ setting",
+    "correct": false,
+    "why": "There is no such setting."
+   },
+   {
+    "text": "Stop the volume",
+    "correct": false,
+    "why": "Volumes cannot be moved by stopping them."
+   }
+  ],
+  "explanation": "EBS volumes live in one AZ. Create a snapshot and create a new volume from it in the other AZ.",
+  "source": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-aws-backup",
+  "domain": 2,
+  "text": "A company needs centrally managed, scheduled backups of EBS, RDS, DynamoDB and EFS, with copies to another Region and account. Which service?",
+  "choices": [
+   {
+    "text": "AWS Backup",
+    "correct": true,
+    "why": "One policy-driven service for many resource types."
+   },
+   {
+    "text": "A separate cron script per service",
+    "correct": false,
+    "why": "Manual and error-prone."
+   },
+   {
+    "text": "AWS Config",
+    "correct": false,
+    "why": "Records configuration, it does not back up data."
+   },
+   {
+    "text": "Amazon CloudWatch",
+    "correct": false,
+    "why": "Monitoring service."
+   }
+  ],
+  "explanation": "AWS Backup centralizes backup policies across supported services and can copy backups across Regions and accounts.",
+  "source": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-redis-failover",
+  "domain": 2,
+  "text": "A cache must stay available if its primary node fails. What should be configured?",
+  "choices": [
+   {
+    "text": "A Redis replication group with replicas and automatic failover",
+    "correct": true,
+    "why": "A replica is promoted automatically."
+   },
+   {
+    "text": "A single node on a larger instance type to reduce failure risk",
+    "correct": false,
+    "why": "Still a single point of failure."
+   },
+   {
+    "text": "A manual snapshot taken every week and kept in S3",
+    "correct": false,
+    "why": "Too slow to keep the cache available."
+   },
+   {
+    "text": "A VPC endpoint so clients can connect to the cache privately",
+    "correct": false,
+    "why": "Private connectivity, not replicas."
+   }
+  ],
+  "explanation": "ElastiCache for Redis replication groups with Multi-AZ and automatic failover promote a replica when the primary fails.",
+  "source": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/AutoFailover.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-cf-origin-failover",
+  "domain": 2,
+  "text": "A CloudFront distribution should automatically switch to a backup origin when the primary returns server errors. Which feature?",
+  "choices": [
+   {
+    "text": "An origin group with failover",
+    "correct": true,
+    "why": "Retries on the secondary origin."
+   },
+   {
+    "text": "Field-level encryption",
+    "correct": false,
+    "why": "Encrypts selected fields."
+   },
+   {
+    "text": "Lambda@Edge header rewrite only",
+    "correct": false,
+    "why": "Can modify requests but is not a failover mechanism."
+   },
+   {
+    "text": "A larger cache TTL",
+    "correct": false,
+    "why": "Helps with caching, not failover."
+   }
+  ],
+  "explanation": "An origin group with a primary and a secondary origin lets CloudFront fail over on selected status codes.",
+  "source": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-global-accelerator",
+  "domain": 2,
+  "text": "A global application needs two static anycast IP addresses and quick failover between Regional endpoints. Which service?",
+  "choices": [
+   {
+    "text": "AWS Global Accelerator",
+    "correct": true,
+    "why": "Static anycast IPs and health-based routing."
+   },
+   {
+    "text": "Amazon CloudFront",
+    "correct": false,
+    "why": "A CDN that caches content, not static anycast IPs for arbitrary TCP and UDP apps."
+   },
+   {
+    "text": "AWS Direct Connect",
+    "correct": false,
+    "why": "A private link to AWS."
+   },
+   {
+    "text": "Amazon Route 53 simple routing",
+    "correct": false,
+    "why": "No health-based failover."
+   }
+  ],
+  "explanation": "AWS Global Accelerator provides static anycast IPs and routes users over the AWS network to healthy endpoints, failing over quickly.",
+  "source": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-spread-placement",
+  "domain": 2,
+  "text": "A small group of critical instances must not share the same underlying hardware, to limit the effect of one hardware failure. Which placement group?",
+  "choices": [
+   {
+    "text": "A spread placement group",
+    "correct": true,
+    "why": "Each instance sits on separate hardware."
+   },
+   {
+    "text": "A cluster placement group",
+    "correct": false,
+    "why": "Packs instances close together for low latency, which raises correlated risk."
+   },
+   {
+    "text": "A partition placement group with one partition",
+    "correct": false,
+    "why": "Everything shares the same partition."
+   },
+   {
+    "text": "Dedicated Hosts only",
+    "correct": false,
+    "why": "A host-level purchase option, not a spreading mechanism."
+   }
+  ],
+  "explanation": "A spread placement group puts each instance on distinct hardware, and can span multiple AZs.",
+  "source": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-drs",
+  "domain": 2,
+  "text": "A company wants continuous block-level replication of on-premises servers into AWS so it can recover them quickly in a disaster. Which service?",
+  "choices": [
+   {
+    "text": "AWS Elastic Disaster Recovery",
+    "correct": true,
+    "why": "Continuous replication with fast recovery."
+   },
+   {
+    "text": "AWS Snowcone, a small physical edge computing device",
+    "correct": false,
+    "why": "An edge device, not continuous replication."
+   },
+   {
+    "text": "Amazon Athena, a serverless query service for S3",
+    "correct": false,
+    "why": "Queries data in S3, no server replication."
+   },
+   {
+    "text": "AWS Glue, a serverless data integration service",
+    "correct": false,
+    "why": "Data integration, not disaster recovery."
+   }
+  ],
+  "explanation": "AWS Elastic Disaster Recovery replicates source servers continuously and launches recovery instances when needed.",
+  "source": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-fis",
+  "domain": 2,
+  "text": "A team wants to test how its application behaves when instances fail or latency rises, in a controlled way. Which service helps?",
+  "choices": [
+   {
+    "text": "AWS Fault Injection Service",
+    "correct": true,
+    "why": "Chaos engineering experiments on your workload."
+   },
+   {
+    "text": "AWS Artifact",
+    "correct": false,
+    "why": "Compliance reports."
+   },
+   {
+    "text": "AWS Cost Explorer",
+    "correct": false,
+    "why": "Cost analysis."
+   },
+   {
+    "text": "Amazon Macie",
+    "correct": false,
+    "why": "Sensitive data discovery."
+   }
+  ],
+  "explanation": "AWS Fault Injection Service runs controlled experiments, such as stopping instances, to find weaknesses before real failures.",
+  "source": "https://docs.aws.amazon.com/fis/latest/userguide/what-is.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-alb-health",
+  "domain": 2,
+  "text": "What does an Application Load Balancer do when a target fails its health checks?",
+  "choices": [
+   {
+    "text": "Stops routing requests to that target until it is healthy again",
+    "correct": true,
+    "why": "Traffic goes to the remaining healthy targets."
+   },
+   {
+    "text": "Terminates the unhealthy instance and launches a replacement itself",
+    "correct": false,
+    "why": "Replacing instances is Auto Scaling's job, not the load balancer's."
+   },
+   {
+    "text": "Keeps sending a share of requests to it until someone removes it",
+    "correct": false,
+    "why": "The load balancer stops routing to targets that fail checks."
+   },
+   {
+    "text": "Deletes the target group so the failure cannot spread",
+    "correct": false,
+    "why": "Health checks never delete configuration."
+   }
+  ],
+  "explanation": "The load balancer stops sending requests to unhealthy targets and resumes when they pass the checks again.",
+  "source": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html",
+  "task": "2.2"
+ },
+ {
+  "key": "saa-ebs-io2",
+  "domain": 3,
+  "text": "A latency-sensitive production database needs consistently high IOPS from its block storage. Which EBS volume type fits best?",
+  "choices": [
+   {
+    "text": "Provisioned IOPS SSD (io2)",
+    "correct": true,
+    "why": "Designed for sustained high IOPS and low latency."
+   },
+   {
+    "text": "Cold HDD (sc1)",
+    "correct": false,
+    "why": "Lowest-cost HDD for infrequent access."
+   },
+   {
+    "text": "Throughput Optimized HDD (st1)",
+    "correct": false,
+    "why": "Built for large sequential throughput, not IOPS."
+   },
+   {
+    "text": "Instance store backed by HDD",
+    "correct": false,
+    "why": "Data is lost when the instance stops or fails."
+   }
+  ],
+  "explanation": "Provisioned IOPS SSD volumes (io2 and io2 Block Express) are designed for I/O-intensive workloads that need sustained IOPS and low latency.",
+  "source": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
+  "task": "3.1"
+ },
+ {
+  "key": "saa-ebs-st1",
+  "domain": 3,
+  "text": "A big data job reads and writes large sequential files on block storage, and cost matters more than IOPS. Which volume type?",
+  "choices": [
+   {
+    "text": "Throughput Optimized HDD (st1)",
+    "correct": true,
+    "why": "Low cost per GB, high sequential throughput."
+   },
+   {
+    "text": "Provisioned IOPS SSD (io2)",
+    "correct": false,
+    "why": "Higher price than this workload needs."
+   },
+   {
+    "text": "General Purpose SSD (gp3) with 16,000 IOPS",
+    "correct": false,
+    "why": "Pays for IOPS that sequential workloads do not need."
+   },
+   {
+    "text": "Instance store",
+    "correct": false,
+    "why": "Not durable."
+   }
+  ],
+  "explanation": "Throughput Optimized HDD (st1) suits frequently accessed, throughput-intensive sequential workloads such as logs and data warehouses, at low cost.",
+  "source": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
+  "task": "3.1"
+ },
+ {
+  "key": "saa-ebs-gp3",
+  "domain": 3,
+  "text": "What is a benefit of gp3 over gp2 General Purpose SSD volumes?",
+  "choices": [
+   {
+    "text": "IOPS and throughput can be set independently of volume size",
+    "correct": true,
+    "why": "Baseline performance does not depend on size."
+   },
+   {
+    "text": "gp3 is magnetic storage meant for cold, sequential data",
+    "correct": false,
+    "why": "gp3 is SSD storage."
+   },
+   {
+    "text": "gp3 volumes can only be attached to Windows instances",
+    "correct": false,
+    "why": "They work with Linux and Windows."
+   },
+   {
+    "text": "gp3 volumes are included free with every EC2 instance",
+    "correct": false,
+    "why": "Volumes are billed separately."
+   }
+  ],
+  "explanation": "gp3 gives a baseline of 3,000 IOPS and 125 MiB/s regardless of volume size, and you can raise IOPS and throughput independently.",
+  "source": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html",
+  "task": "3.1"
+ },
+ {
+  "key": "saa-instance-store",
+  "domain": 3,
+  "text": "A job needs extremely fast temporary scratch space and can recreate the data if the instance stops. What is a good fit?",
+  "choices": [
+   {
+    "text": "Instance store volumes",
+    "correct": true,
+    "why": "Very fast local storage for temporary data."
+   },
+   {
+    "text": "S3 Glacier Deep Archive",
+    "correct": false,
+    "why": "Archive storage with long retrieval times."
+   },
+   {
+    "text": "Amazon EFS One Zone-IA",
+    "correct": false,
+    "why": "Infrequent access file storage."
+   },
+   {
+    "text": "A Multi-AZ RDS instance",
+    "correct": false,
+    "why": "A database, not scratch space."
+   }
+  ],
+  "explanation": "Instance store volumes are physically attached to the host and give very high I/O. Their data is lost when the instance stops, hibernates or terminates.",
+  "source": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html",
+  "task": "3.1"
+ },
+ {
+  "key": "saa-fsx-windows",
+  "domain": 3,
+  "text": "Windows servers need a shared file system over SMB that integrates with Active Directory. Which service?",
+  "choices": [
+   {
+    "text": "Amazon FSx for Windows File Server",
+    "correct": true,
+    "why": "Native SMB and AD integration."
+   },
+   {
+    "text": "Amazon EFS, a managed NFS file system for Linux",
+    "correct": false,
+    "why": "Speaks NFS, not SMB."
+   },
+   {
+    "text": "Amazon S3, object storage accessed over HTTPS",
+    "correct": false,
+    "why": "Not an SMB file share."
+   },
+   {
+    "text": "Amazon EBS, block storage attached to one instance",
+    "correct": false,
+    "why": "A block volume, not a shared SMB file system."
+   }
+  ],
+  "explanation": "Amazon FSx for Windows File Server provides fully managed Windows file shares with SMB and Active Directory integration.",
+  "source": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/what-is.html",
+  "task": "3.1"
+ },
+ {
+  "key": "saa-fsx-lustre",
+  "domain": 3,
+  "text": "A high performance computing job needs a very fast file system that works directly with data stored in S3. Which service?",
+  "choices": [
+   {
+    "text": "Amazon FSx for Lustre",
+    "correct": true,
+    "why": "High throughput file system linked to S3."
+   },
+   {
+    "text": "Amazon FSx for Windows File Server",
+    "correct": false,
+    "why": "Aimed at Windows shares."
+   },
+   {
+    "text": "Amazon EBS gp3",
+    "correct": false,
+    "why": "Block storage for a single instance."
+   },
+   {
+    "text": "AWS Storage Gateway tape gateway",
+    "correct": false,
+    "why": "Virtual tapes for backup."
+   }
+  ],
+  "explanation": "Amazon FSx for Lustre is built for fast processing workloads and integrates with S3 for importing and exporting data.",
+  "source": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/what-is.html",
+  "task": "3.1"
+ },
+ {
+  "key": "saa-efs-linux",
+  "domain": 3,
+  "text": "Hundreds of Linux instances need to read and write the same files concurrently over NFS, with capacity that grows automatically. What fits?",
+  "choices": [
+   {
+    "text": "Amazon EFS",
+    "correct": true,
+    "why": "Shared, elastic NFS storage."
+   },
+   {
+    "text": "Amazon EBS",
+    "correct": false,
+    "why": "One volume attaches to one instance (with limited multi-attach for io1 and io2)."
+   },
+   {
+    "text": "Instance store",
+    "correct": false,
+    "why": "Local to one host."
+   },
+   {
+    "text": "Amazon S3 Glacier",
+    "correct": false,
+    "why": "Archive storage."
+   }
+  ],
+  "explanation": "Amazon EFS is an elastic NFS file system that can be mounted by many instances at once.",
+  "source": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html",
+  "task": "3.1"
+ },
+ {
+  "key": "saa-s3-multipart",
+  "domain": 3,
+  "text": "A 20 GB file is uploaded to S3 over an unreliable link and keeps failing at the end. What improves reliability and speed?",
+  "choices": [
+   {
+    "text": "Use multipart upload",
+    "correct": true,
+    "why": "Parts upload in parallel and failed parts are retried alone."
+   },
+   {
+    "text": "Upload it as a single PUT request",
+    "correct": false,
+    "why": "A single PUT is limited to 5 GB and restarts on failure."
+   },
+   {
+    "text": "Enable S3 Versioning",
+    "correct": false,
+    "why": "Does not change how uploads work."
+   },
+   {
+    "text": "Switch the bucket to Glacier",
+    "correct": false,
+    "why": "Archival tiers do not speed up uploads."
+   }
+  ],
+  "explanation": "Multipart upload splits an object into parts that upload in parallel and can be retried individually. AWS recommends it for objects over 100 MB.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html",
+  "task": "3.1"
+ },
+ {
+  "key": "saa-s3-ta",
+  "domain": 3,
+  "text": "Users around the world upload large files to one S3 bucket in a single Region and want faster uploads. What helps?",
+  "choices": [
+   {
+    "text": "S3 Transfer Acceleration",
+    "correct": true,
+    "why": "Uploads enter at the nearest edge location."
+   },
+   {
+    "text": "S3 Object Lock",
+    "correct": false,
+    "why": "Prevents deletion, no speed benefit."
+   },
+   {
+    "text": "S3 Glacier Flexible Retrieval",
+    "correct": false,
+    "why": "Archive class."
+   },
+   {
+    "text": "S3 Requester Pays",
+    "correct": false,
+    "why": "Changes who pays."
+   }
+  ],
+  "explanation": "S3 Transfer Acceleration uses CloudFront edge locations to route uploads over the AWS network to the bucket.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/transfer-acceleration.html",
+  "task": "3.1"
+ },
+ {
+  "key": "saa-s3-prefix",
+  "domain": 3,
+  "text": "An application needs very high request rates to S3. How does S3 scale request performance?",
+  "choices": [
+   {
+    "text": "Spread objects across multiple prefixes and parallelize requests",
+    "correct": true,
+    "why": "Rates scale per prefix."
+   },
+   {
+    "text": "Store every object under a single prefix to keep the layout simple",
+    "correct": false,
+    "why": "The per-prefix request limit then caps total throughput."
+   },
+   {
+    "text": "Combine the data into a few very large objects to reduce requests",
+    "correct": false,
+    "why": "Fewer objects do not raise the request rate you can sustain."
+   },
+   {
+    "text": "Turn off versioning so S3 does less work per request",
+    "correct": false,
+    "why": "Versioning is not the limit on request rates."
+   }
+  ],
+  "explanation": "S3 supports at least 3,500 write and 5,500 read requests per second per prefix, so spreading objects across several prefixes and reading in parallel increases the total.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html",
+  "task": "3.1"
+ },
+ {
+  "key": "saa-s3-express",
+  "domain": 3,
+  "text": "A workload makes many small, latency-sensitive requests to S3 and needs consistently single-digit millisecond access from one Availability Zone. Which storage class?",
+  "choices": [
+   {
+    "text": "S3 Express One Zone",
+    "correct": true,
+    "why": "Built for single-digit millisecond access."
+   },
+   {
+    "text": "S3 Glacier Deep Archive",
+    "correct": false,
+    "why": "Retrieval takes hours."
+   },
+   {
+    "text": "S3 Standard-IA",
+    "correct": false,
+    "why": "Cheaper storage for infrequent access, not the lowest latency."
+   },
+   {
+    "text": "S3 One Zone-IA",
+    "correct": false,
+    "why": "Infrequent access class, not designed for the highest request rates."
+   }
+  ],
+  "explanation": "S3 Express One Zone is designed for the lowest latency and highest request rates, with data in one Availability Zone.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-bucket-high-performance.html",
+  "task": "3.1"
+ },
+ {
+  "key": "saa-file-gateway",
+  "domain": 3,
+  "text": "On-premises applications use NFS and SMB, and the data should end up in S3 with frequently used data cached locally. Which service?",
+  "choices": [
+   {
+    "text": "AWS Storage Gateway, S3 File Gateway",
+    "correct": true,
+    "why": "File protocols on-premises, objects in S3."
+   },
+   {
+    "text": "AWS Snowball Edge, a device for bulk data transfer",
+    "correct": false,
+    "why": "Moves data in bulk, with no ongoing file access."
+   },
+   {
+    "text": "Amazon FSx for Lustre, a high-performance file system",
+    "correct": false,
+    "why": "Runs in AWS, not on premises."
+   },
+   {
+    "text": "Amazon S3 Glacier, an archive storage class",
+    "correct": false,
+    "why": "Archive storage, not a file interface."
+   }
+  ],
+  "explanation": "AWS Storage Gateway in S3 File Gateway mode exposes NFS or SMB shares backed by S3 and caches recent data locally.",
+  "source": "https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html",
+  "task": "3.1"
+ },
+ {
+  "key": "saa-datasync",
+  "domain": 3,
+  "text": "A company must copy 200 TB from an on-premises NFS server to S3 over a 10 Gbps link, on a schedule, with integrity checks. Which service?",
+  "choices": [
+   {
+    "text": "AWS DataSync",
+    "correct": true,
+    "why": "Managed, scheduled transfers with verification."
+   },
+   {
+    "text": "Amazon Kinesis Data Streams",
+    "correct": false,
+    "why": "Streaming ingestion."
+   },
+   {
+    "text": "AWS Direct Connect",
+    "correct": false,
+    "why": "A network link, not a transfer tool."
+   },
+   {
+    "text": "Amazon CloudFront",
+    "correct": false,
+    "why": "Content delivery."
+   }
+  ],
+  "explanation": "AWS DataSync automates and accelerates transfers between on-premises storage and AWS, verifies data and can run on a schedule.",
+  "source": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html",
+  "task": "3.1"
+ },
+ {
+  "key": "saa-compute-optimized",
+  "domain": 3,
+  "text": "A video encoding job is CPU-bound and needs high-performance processors. Which EC2 instance family fits?",
+  "choices": [
+   {
+    "text": "Compute optimized",
+    "correct": true,
+    "why": "High ratio of CPU to memory."
+   },
+   {
+    "text": "Memory optimized",
+    "correct": false,
+    "why": "For large in-memory datasets."
+   },
+   {
+    "text": "Storage optimized",
+    "correct": false,
+    "why": "For high local I/O."
+   },
+   {
+    "text": "Burstable general purpose",
+    "correct": false,
+    "why": "For workloads with low baseline CPU."
+   }
+  ],
+  "explanation": "Compute optimized instances, such as the C family, suit compute-bound workloads like encoding, batch processing and high-performance web servers.",
+  "source": "https://docs.aws.amazon.com/ec2/latest/instancetypes/co.html",
+  "task": "3.2"
+ },
+ {
+  "key": "saa-memory-optimized",
+  "domain": 3,
+  "text": "An in-memory database needs hundreds of gigabytes of RAM per instance. Which instance family?",
+  "choices": [
+   {
+    "text": "Memory optimized",
+    "correct": true,
+    "why": "High memory per vCPU."
+   },
+   {
+    "text": "Compute optimized",
+    "correct": false,
+    "why": "More CPU than memory."
+   },
+   {
+    "text": "Accelerated computing",
+    "correct": false,
+    "why": "GPUs and other accelerators."
+   },
+   {
+    "text": "Burstable (T family)",
+    "correct": false,
+    "why": "Small baseline CPU and limited memory."
+   }
+  ],
+  "explanation": "Memory optimized instances, such as R and X families, are designed for workloads that process large datasets in memory.",
+  "source": "https://docs.aws.amazon.com/ec2/latest/instancetypes/mo.html",
+  "task": "3.2"
+ },
+ {
+  "key": "saa-gpu",
+  "domain": 3,
+  "text": "A team trains machine learning models and needs GPUs. Which EC2 instance family?",
+  "choices": [
+   {
+    "text": "Accelerated computing",
+    "correct": true,
+    "why": "Instances with GPUs or accelerators."
+   },
+   {
+    "text": "General purpose",
+    "correct": false,
+    "why": "Balanced CPU and memory, no accelerators."
+   },
+   {
+    "text": "Memory optimized",
+    "correct": false,
+    "why": "Large RAM, no GPUs."
+   },
+   {
+    "text": "Burstable",
+    "correct": false,
+    "why": "Credit-based CPU, not for sustained training."
+   }
+  ],
+  "explanation": "Accelerated computing instances provide GPUs or other accelerators for machine learning, graphics and similar workloads.",
+  "source": "https://docs.aws.amazon.com/ec2/latest/instancetypes/ac.html",
+  "task": "3.2"
+ },
+ {
+  "key": "saa-graviton",
+  "domain": 3,
+  "text": "A Linux web application can be recompiled for ARM. Which choice usually improves price performance?",
+  "choices": [
+   {
+    "text": "Instances powered by AWS Graviton processors",
+    "correct": true,
+    "why": "Arm-based, often cheaper per unit of work."
+   },
+   {
+    "text": "Dedicated Hosts to get exclusive use of the hardware",
+    "correct": false,
+    "why": "Aimed at licensing and compliance, not price performance."
+   },
+   {
+    "text": "Larger x86 instances with more vCPUs for every service",
+    "correct": false,
+    "why": "Costs more without a guaranteed gain."
+   },
+   {
+    "text": "Spot Instances for the production database",
+    "correct": false,
+    "why": "Can be interrupted, which is risky for a database."
+   }
+  ],
+  "explanation": "AWS Graviton processors are Arm-based and often give better price performance for supported Linux workloads.",
+  "source": "https://docs.aws.amazon.com/ec2/latest/instancetypes/instance-type-names.html",
+  "task": "3.2"
+ },
+ {
+  "key": "saa-cluster-pg",
+  "domain": 3,
+  "text": "A tightly coupled HPC application needs the lowest network latency and highest throughput between its instances. What should be used?",
+  "choices": [
+   {
+    "text": "A cluster placement group",
+    "correct": true,
+    "why": "Low latency inside one AZ."
+   },
+   {
+    "text": "A spread placement group",
+    "correct": false,
+    "why": "Spreads instances across hardware, which does not minimize latency."
+   },
+   {
+    "text": "Instances in different Regions",
+    "correct": false,
+    "why": "Adds latency."
+   },
+   {
+    "text": "Instances behind a public load balancer",
+    "correct": false,
+    "why": "Adds hops."
+   }
+  ],
+  "explanation": "A cluster placement group packs instances close together in one AZ for low latency and high network throughput.",
+  "source": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html",
+  "task": "3.2"
+ },
+ {
+  "key": "saa-lambda-limit",
+  "domain": 3,
+  "text": "A data processing job runs for about 40 minutes. Why is AWS Lambda not suitable on its own?",
+  "choices": [
+   {
+    "text": "A single invocation can run for at most 15 minutes",
+    "correct": true,
+    "why": "Longer jobs need another service."
+   },
+   {
+    "text": "Lambda functions cannot read data from Amazon S3",
+    "correct": false,
+    "why": "They can, using an IAM role."
+   },
+   {
+    "text": "Lambda needs a server that you must patch yourself",
+    "correct": false,
+    "why": "Lambda is serverless; AWS manages the servers."
+   },
+   {
+    "text": "Lambda functions cannot be started by events",
+    "correct": false,
+    "why": "Event sources are a core feature."
+   }
+  ],
+  "explanation": "A Lambda function can run for at most 15 minutes per invocation. Longer jobs belong on services such as ECS on Fargate, AWS Batch or EC2.",
+  "source": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+  "task": "3.2"
+ },
+ {
+  "key": "saa-batch",
+  "domain": 3,
+  "text": "A company runs thousands of independent batch jobs and wants AWS to manage queues, scheduling and the compute fleet. Which service?",
+  "choices": [
+   {
+    "text": "AWS Batch",
+    "correct": true,
+    "why": "Managed job queues and compute environments."
+   },
+   {
+    "text": "Amazon Route 53",
+    "correct": false,
+    "why": "DNS."
+   },
+   {
+    "text": "AWS WAF",
+    "correct": false,
+    "why": "Web filtering."
+   },
+   {
+    "text": "Amazon Cognito",
+    "correct": false,
+    "why": "Customer identity."
+   }
+  ],
+  "explanation": "AWS Batch plans, schedules and runs batch computing jobs on managed compute, including Spot Instances.",
+  "source": "https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html",
+  "task": "3.2"
+ },
+ {
+  "key": "saa-lambda-memory",
+  "domain": 3,
+  "text": "A Lambda function is CPU-bound and takes too long. What is a simple way to give it more CPU?",
+  "choices": [
+   {
+    "text": "Increase the function's memory setting",
+    "correct": true,
+    "why": "CPU scales with memory."
+   },
+   {
+    "text": "Attach a larger EBS volume to the function",
+    "correct": false,
+    "why": "Lambda functions do not use EBS volumes."
+   },
+   {
+    "text": "Add a security group with more outbound rules",
+    "correct": false,
+    "why": "Network filtering, not CPU."
+   },
+   {
+    "text": "Move the function's code to S3 Glacier",
+    "correct": false,
+    "why": "Archive storage, not CPU."
+   }
+  ],
+  "explanation": "Lambda allocates CPU in proportion to the memory you configure, so raising memory also increases CPU.",
+  "source": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html",
+  "task": "3.2"
+ },
+ {
+  "key": "saa-beanstalk",
+  "domain": 3,
+  "text": "Developers want to upload application code and let AWS handle provisioning, load balancing and scaling, while keeping access to the underlying resources. Which service?",
+  "choices": [
+   {
+    "text": "AWS Elastic Beanstalk",
+    "correct": true,
+    "why": "Code in, managed environment out."
+   },
+   {
+    "text": "AWS Snowmobile",
+    "correct": false,
+    "why": "A truck for exabyte-scale transfer."
+   },
+   {
+    "text": "AWS Direct Connect",
+    "correct": false,
+    "why": "A network link."
+   },
+   {
+    "text": "Amazon Athena",
+    "correct": false,
+    "why": "Query service."
+   }
+  ],
+  "explanation": "AWS Elastic Beanstalk deploys and scales web applications and creates the resources, which you can still see and configure.",
+  "source": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+  "task": "3.2"
+ },
+ {
+  "key": "saa-eks",
+  "domain": 3,
+  "text": "A team already runs Kubernetes and wants a managed control plane on AWS that works with standard Kubernetes tooling. Which service?",
+  "choices": [
+   {
+    "text": "Amazon EKS",
+    "correct": true,
+    "why": "Managed Kubernetes."
+   },
+   {
+    "text": "AWS Lambda",
+    "correct": false,
+    "why": "Functions, not Kubernetes."
+   },
+   {
+    "text": "Amazon Lightsail",
+    "correct": false,
+    "why": "Simple virtual servers."
+   },
+   {
+    "text": "AWS Elastic Beanstalk",
+    "correct": false,
+    "why": "Application platform, not Kubernetes."
+   }
+  ],
+  "explanation": "Amazon EKS runs and manages the Kubernetes control plane and is certified Kubernetes conformant.",
+  "source": "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html",
+  "task": "3.2"
+ },
+ {
+  "key": "saa-dynamodb-fit",
+  "domain": 3,
+  "text": "An application needs key-value lookups with single-digit millisecond latency at any scale and no servers to manage. Which database?",
+  "choices": [
+   {
+    "text": "Amazon DynamoDB",
+    "correct": true,
+    "why": "Serverless, scales with consistent low latency."
+   },
+   {
+    "text": "Amazon Redshift",
+    "correct": false,
+    "why": "A data warehouse for analytics."
+   },
+   {
+    "text": "Amazon RDS for SQL Server",
+    "correct": false,
+    "why": "A relational database you size."
+   },
+   {
+    "text": "Amazon Neptune",
+    "correct": false,
+    "why": "A graph database."
+   }
+  ],
+  "explanation": "Amazon DynamoDB is a serverless key-value and document database with consistent single-digit millisecond latency.",
+  "source": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html",
+  "task": "3.3"
+ },
+ {
+  "key": "saa-dynamodb-ondemand",
+  "domain": 3,
+  "text": "A DynamoDB table has unpredictable and spiky traffic, and the team does not want to plan capacity. Which capacity mode?",
+  "choices": [
+   {
+    "text": "On-demand capacity mode",
+    "correct": true,
+    "why": "Accommodates traffic changes automatically."
+   },
+   {
+    "text": "Provisioned capacity with fixed values",
+    "correct": false,
+    "why": "Requires forecasting and can throttle on spikes."
+   },
+   {
+    "text": "Reserved capacity only",
+    "correct": false,
+    "why": "Applies to provisioned capacity purchases."
+   },
+   {
+    "text": "A local secondary index",
+    "correct": false,
+    "why": "An indexing option, not a capacity mode."
+   }
+  ],
+  "explanation": "On-demand mode serves requests without capacity planning and charges per request.",
+  "source": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/capacity-mode.html",
+  "task": "3.3"
+ },
+ {
+  "key": "saa-dax",
+  "domain": 3,
+  "text": "A read-heavy DynamoDB application needs response times in microseconds for repeated reads. What should be added?",
+  "choices": [
+   {
+    "text": "DynamoDB Accelerator (DAX)",
+    "correct": true,
+    "why": "In-memory cache built for DynamoDB."
+   },
+   {
+    "text": "A larger provisioned write capacity",
+    "correct": false,
+    "why": "Does not speed up repeated reads."
+   },
+   {
+    "text": "An RDS read replica",
+    "correct": false,
+    "why": "Not related to DynamoDB."
+   },
+   {
+    "text": "S3 Transfer Acceleration",
+    "correct": false,
+    "why": "Speeds up S3 uploads."
+   }
+  ],
+  "explanation": "DynamoDB Accelerator (DAX) is an in-memory cache for DynamoDB that delivers microsecond read latency.",
+  "source": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html",
+  "task": "3.3"
+ },
+ {
+  "key": "saa-aurora-serverless",
+  "domain": 3,
+  "text": "A relational database has unpredictable, intermittent load, and the company wants capacity to adjust automatically. Which option?",
+  "choices": [
+   {
+    "text": "Amazon Aurora Serverless v2",
+    "correct": true,
+    "why": "Capacity follows demand automatically."
+   },
+   {
+    "text": "A fixed large RDS instance",
+    "correct": false,
+    "why": "Pays for peak capacity all the time."
+   },
+   {
+    "text": "An instance store database",
+    "correct": false,
+    "why": "Not durable."
+   },
+   {
+    "text": "Amazon Glacier",
+    "correct": false,
+    "why": "Archive storage."
+   }
+  ],
+  "explanation": "Aurora Serverless v2 scales capacity up and down in fine steps based on load.",
+  "source": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html",
+  "task": "3.3"
+ },
+ {
+  "key": "saa-rds-proxy",
+  "domain": 3,
+  "text": "Many short-lived Lambda invocations open connections to an RDS database and exhaust its connection limit. What helps?",
+  "choices": [
+   {
+    "text": "Amazon RDS Proxy",
+    "correct": true,
+    "why": "Pools and reuses connections."
+   },
+   {
+    "text": "A larger EBS volume",
+    "correct": false,
+    "why": "Storage size does not change connection limits."
+   },
+   {
+    "text": "An S3 gateway endpoint",
+    "correct": false,
+    "why": "Used for S3 access."
+   },
+   {
+    "text": "Disabling Multi-AZ",
+    "correct": false,
+    "why": "Reduces availability, does not fix connections."
+   }
+  ],
+  "explanation": "RDS Proxy pools and shares database connections so many clients can connect without overloading the database.",
+  "source": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html",
+  "task": "3.3"
+ },
+ {
+  "key": "saa-redshift",
+  "domain": 3,
+  "text": "Analysts run complex SQL queries over petabytes of structured data. Which AWS service is built for this?",
+  "choices": [
+   {
+    "text": "Amazon Redshift",
+    "correct": true,
+    "why": "Columnar data warehouse for analytics."
+   },
+   {
+    "text": "Amazon DynamoDB",
+    "correct": false,
+    "why": "Key-value store for operational workloads."
+   },
+   {
+    "text": "Amazon ElastiCache",
+    "correct": false,
+    "why": "In-memory cache."
+   },
+   {
+    "text": "Amazon SQS",
+    "correct": false,
+    "why": "Message queue."
+   }
+  ],
+  "explanation": "Amazon Redshift is a data warehouse service for analytic queries on large structured datasets.",
+  "source": "https://docs.aws.amazon.com/redshift/latest/mgmt/welcome.html",
+  "task": "3.3"
+ },
+ {
+  "key": "saa-documentdb",
+  "domain": 3,
+  "text": "A team has an application that uses the MongoDB API and wants a managed, scalable document database on AWS. Which service?",
+  "choices": [
+   {
+    "text": "Amazon DocumentDB (with MongoDB compatibility)",
+    "correct": true,
+    "why": "Managed document database for MongoDB workloads."
+   },
+   {
+    "text": "Amazon Neptune, a graph database for connected data",
+    "correct": false,
+    "why": "Built for relationship queries, not the MongoDB API."
+   },
+   {
+    "text": "Amazon Timestream, a time series database for sensor data",
+    "correct": false,
+    "why": "Designed for timestamped measurements."
+   },
+   {
+    "text": "Amazon Redshift, a data warehouse for analytics queries",
+    "correct": false,
+    "why": "Aimed at analytical SQL, not document workloads."
+   }
+  ],
+  "explanation": "Amazon DocumentDB is a managed document database with MongoDB compatibility.",
+  "source": "https://docs.aws.amazon.com/documentdb/latest/devguide/what-is.html",
+  "task": "3.3"
+ },
+ {
+  "key": "saa-neptune",
+  "domain": 3,
+  "text": "A social application must traverse relationships between millions of users, such as friends of friends. Which database type fits best?",
+  "choices": [
+   {
+    "text": "Amazon Neptune",
+    "correct": true,
+    "why": "Graph database for highly connected data."
+   },
+   {
+    "text": "Amazon S3",
+    "correct": false,
+    "why": "Object storage."
+   },
+   {
+    "text": "Amazon Redshift",
+    "correct": false,
+    "why": "Analytics warehouse."
+   },
+   {
+    "text": "Amazon ElastiCache",
+    "correct": false,
+    "why": "Cache."
+   }
+  ],
+  "explanation": "A graph database such as Amazon Neptune stores relationships as first-class data and answers connected-data queries efficiently.",
+  "source": "https://docs.aws.amazon.com/neptune/latest/userguide/intro.html",
+  "task": "3.3"
+ },
+ {
+  "key": "saa-timestream",
+  "domain": 3,
+  "text": "IoT sensors send millions of timestamped readings that are queried by time range. Which database is designed for this?",
+  "choices": [
+   {
+    "text": "Amazon Timestream",
+    "correct": true,
+    "why": "Serverless time series storage and queries."
+   },
+   {
+    "text": "Amazon DocumentDB",
+    "correct": false,
+    "why": "Document store."
+   },
+   {
+    "text": "Amazon Neptune",
+    "correct": false,
+    "why": "Graph store."
+   },
+   {
+    "text": "Amazon RDS Multi-AZ",
+    "correct": false,
+    "why": "Relational database, not specialized for time series."
+   }
+  ],
+  "explanation": "Amazon Timestream is a serverless time series database.",
+  "source": "https://docs.aws.amazon.com/timestream/latest/developerguide/what-is-timestream.html",
+  "task": "3.3"
+ },
+ {
+  "key": "saa-cloudfront",
+  "domain": 3,
+  "text": "A website serves static images to users all over the world and latency is high for distant users. What should be used?",
+  "choices": [
+   {
+    "text": "Amazon CloudFront",
+    "correct": true,
+    "why": "Edge caching close to users."
+   },
+   {
+    "text": "A larger EC2 instance in the origin Region",
+    "correct": false,
+    "why": "Does not shorten the distance."
+   },
+   {
+    "text": "An extra security group",
+    "correct": false,
+    "why": "Filtering, not latency."
+   },
+   {
+    "text": "AWS Direct Connect",
+    "correct": false,
+    "why": "A private link for a company's own sites."
+   }
+  ],
+  "explanation": "Amazon CloudFront caches content at edge locations close to users, lowering latency.",
+  "source": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
+  "task": "3.4"
+ },
+ {
+  "key": "saa-tgw",
+  "domain": 3,
+  "text": "A company has 40 VPCs and an on-premises network that all need to communicate. Peering every pair is too complex. What simplifies this?",
+  "choices": [
+   {
+    "text": "AWS Transit Gateway",
+    "correct": true,
+    "why": "Hub-and-spoke connectivity."
+   },
+   {
+    "text": "A full mesh of VPC peering connections",
+    "correct": false,
+    "why": "Needs many connections to manage."
+   },
+   {
+    "text": "Internet gateways in each VPC",
+    "correct": false,
+    "why": "Routes over the internet, not private."
+   },
+   {
+    "text": "An S3 gateway endpoint",
+    "correct": false,
+    "why": "Provides access to S3 only."
+   }
+  ],
+  "explanation": "AWS Transit Gateway acts as a hub that connects VPCs and on-premises networks, so each network attaches once.",
+  "source": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+  "task": "3.4"
+ },
+ {
+  "key": "saa-peering-transitive",
+  "domain": 3,
+  "text": "VPC A is peered with VPC B, and VPC B is peered with VPC C. Can instances in A reach instances in C through B?",
+  "choices": [
+   {
+    "text": "No, peering is not transitive",
+    "correct": true,
+    "why": "A direct peering or a transit gateway is needed."
+   },
+   {
+    "text": "Yes, routing through B is automatic",
+    "correct": false,
+    "why": "Peering never forwards traffic between two other VPCs."
+   },
+   {
+    "text": "Yes, if the instances use public IPs",
+    "correct": false,
+    "why": "That would use the internet, not the peering."
+   },
+   {
+    "text": "Yes, if security groups allow it",
+    "correct": false,
+    "why": "Security groups cannot create routes."
+   }
+  ],
+  "explanation": "VPC peering is not transitive. A and C would need their own peering connection, or a transit gateway.",
+  "source": "https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html",
+  "task": "3.4"
+ },
+ {
+  "key": "saa-directconnect",
+  "domain": 3,
+  "text": "A company needs predictable, consistent bandwidth and low latency between its data center and AWS, not over the public internet. What fits?",
+  "choices": [
+   {
+    "text": "AWS Direct Connect",
+    "correct": true,
+    "why": "Dedicated connection with consistent performance."
+   },
+   {
+    "text": "Site-to-Site VPN alone",
+    "correct": false,
+    "why": "Runs over the internet, so performance varies."
+   },
+   {
+    "text": "An internet gateway",
+    "correct": false,
+    "why": "Public internet access."
+   },
+   {
+    "text": "Amazon CloudFront",
+    "correct": false,
+    "why": "Content delivery."
+   }
+  ],
+  "explanation": "AWS Direct Connect provides a dedicated private network connection to AWS.",
+  "source": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+  "task": "3.4"
+ },
+ {
+  "key": "saa-vpn",
+  "domain": 3,
+  "text": "A company needs an encrypted connection to a VPC within days, while a Direct Connect link is being installed. What can be set up quickly?",
+  "choices": [
+   {
+    "text": "An AWS Site-to-Site VPN",
+    "correct": true,
+    "why": "Quick to set up, encrypted over the internet."
+   },
+   {
+    "text": "A new Snowball Edge",
+    "correct": false,
+    "why": "A physical device for data transfer."
+   },
+   {
+    "text": "A second Availability Zone",
+    "correct": false,
+    "why": "Does not connect to the data center."
+   },
+   {
+    "text": "AWS Artifact",
+    "correct": false,
+    "why": "Compliance documents."
+   }
+  ],
+  "explanation": "AWS Site-to-Site VPN creates IPsec tunnels over the internet and can be configured fast. It can also back up a Direct Connect link.",
+  "source": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html",
+  "task": "3.4"
+ },
+ {
+  "key": "saa-gwlb",
+  "domain": 3,
+  "text": "A security team wants to insert third-party virtual firewall appliances transparently into traffic flows and scale them. Which load balancer?",
+  "choices": [
+   {
+    "text": "A Gateway Load Balancer",
+    "correct": true,
+    "why": "Built for inline network appliances."
+   },
+   {
+    "text": "An Application Load Balancer",
+    "correct": false,
+    "why": "HTTP and HTTPS routing."
+   },
+   {
+    "text": "A Classic Load Balancer",
+    "correct": false,
+    "why": "Legacy."
+   },
+   {
+    "text": "Route 53 weighted routing",
+    "correct": false,
+    "why": "DNS, not inline traffic inspection."
+   }
+  ],
+  "explanation": "A Gateway Load Balancer distributes traffic to virtual appliances and uses GENEVE to keep traffic transparent.",
+  "source": "https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html",
+  "task": "3.4"
+ },
+ {
+  "key": "saa-geolocation",
+  "domain": 3,
+  "text": "A site must show different content, and comply with local rules, depending on the country of the visitor. Which Route 53 routing policy?",
+  "choices": [
+   {
+    "text": "Geolocation routing",
+    "correct": true,
+    "why": "Chooses by the user's country or continent."
+   },
+   {
+    "text": "Latency routing",
+    "correct": false,
+    "why": "Chooses by network latency."
+   },
+   {
+    "text": "Weighted routing",
+    "correct": false,
+    "why": "Splits by percentage."
+   },
+   {
+    "text": "Failover routing",
+    "correct": false,
+    "why": "Switches on failure."
+   }
+  ],
+  "explanation": "Geolocation routing answers based on the location of the user.",
+  "source": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-geo.html",
+  "task": "3.4"
+ },
+ {
+  "key": "saa-egress-only",
+  "domain": 3,
+  "text": "Instances with IPv6 addresses in a private subnet must reach the internet, but the internet must not start connections to them. What should be used?",
+  "choices": [
+   {
+    "text": "An egress-only internet gateway",
+    "correct": true,
+    "why": "Outbound-only IPv6 access."
+   },
+   {
+    "text": "A NAT gateway for IPv6",
+    "correct": false,
+    "why": "NAT gateways are used with IPv4 for this purpose."
+   },
+   {
+    "text": "An internet gateway with public IPv6 addresses",
+    "correct": false,
+    "why": "Allows inbound connections."
+   },
+   {
+    "text": "A gateway VPC endpoint",
+    "correct": false,
+    "why": "Works for S3 and DynamoDB only."
+   }
+  ],
+  "explanation": "An egress-only internet gateway allows outbound IPv6 traffic and blocks inbound connections.",
+  "source": "https://docs.aws.amazon.com/vpc/latest/userguide/egress-only-internet-gateway.html",
+  "task": "3.4"
+ },
+ {
+  "key": "saa-firehose",
+  "domain": 3,
+  "text": "Streaming data must be buffered, optionally transformed and loaded into S3 or Redshift with no consumer code to manage. Which service?",
+  "choices": [
+   {
+    "text": "Amazon Data Firehose",
+    "correct": true,
+    "why": "Managed delivery of streams to storage and analytics."
+   },
+   {
+    "text": "Amazon SQS",
+    "correct": false,
+    "why": "A queue, not a delivery stream."
+   },
+   {
+    "text": "AWS Direct Connect",
+    "correct": false,
+    "why": "A network link."
+   },
+   {
+    "text": "Amazon EFS",
+    "correct": false,
+    "why": "File system."
+   }
+  ],
+  "explanation": "Amazon Data Firehose loads streaming data into destinations such as S3, Redshift and OpenSearch, with optional transformation.",
+  "source": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html",
+  "task": "3.5"
+ },
+ {
+  "key": "saa-glue",
+  "domain": 3,
+  "text": "A team wants a serverless service to discover, catalog and transform data in S3 for analytics. Which service?",
+  "choices": [
+   {
+    "text": "AWS Glue",
+    "correct": true,
+    "why": "Serverless ETL with a data catalog."
+   },
+   {
+    "text": "AWS WAF",
+    "correct": false,
+    "why": "Web request filtering."
+   },
+   {
+    "text": "Amazon Cognito",
+    "correct": false,
+    "why": "Customer identity."
+   },
+   {
+    "text": "Amazon Route 53",
+    "correct": false,
+    "why": "DNS."
+   }
+  ],
+  "explanation": "AWS Glue provides a data catalog, crawlers and serverless ETL jobs.",
+  "source": "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
+  "task": "3.5"
+ },
+ {
+  "key": "saa-athena",
+  "domain": 3,
+  "text": "Analysts want to run SQL directly on files in S3 without loading them into a database or managing servers. Which service?",
+  "choices": [
+   {
+    "text": "Amazon Athena",
+    "correct": true,
+    "why": "Serverless SQL on S3 data."
+   },
+   {
+    "text": "Amazon RDS",
+    "correct": false,
+    "why": "A managed database that data must be loaded into."
+   },
+   {
+    "text": "AWS Batch",
+    "correct": false,
+    "why": "Runs batch jobs."
+   },
+   {
+    "text": "Amazon MQ",
+    "correct": false,
+    "why": "Message broker."
+   }
+  ],
+  "explanation": "Amazon Athena is a serverless interactive query service for data in S3, billed by the data scanned.",
+  "source": "https://docs.aws.amazon.com/athena/latest/ug/what-is.html",
+  "task": "3.5"
+ },
+ {
+  "key": "saa-quicksight",
+  "domain": 3,
+  "text": "Business users want interactive dashboards built on data in S3, Redshift and RDS. Which service?",
+  "choices": [
+   {
+    "text": "Amazon QuickSight",
+    "correct": true,
+    "why": "BI dashboards on many data sources."
+   },
+   {
+    "text": "AWS Config",
+    "correct": false,
+    "why": "Configuration tracking."
+   },
+   {
+    "text": "AWS Shield",
+    "correct": false,
+    "why": "DDoS protection."
+   },
+   {
+    "text": "Amazon SNS",
+    "correct": false,
+    "why": "Notifications."
+   }
+  ],
+  "explanation": "Amazon QuickSight is a business intelligence service for dashboards and visualizations.",
+  "source": "https://docs.aws.amazon.com/quick/latest/userguide/what-is.html",
+  "task": "3.5"
+ },
+ {
+  "key": "saa-emr",
+  "domain": 3,
+  "text": "A company runs Apache Spark and Hadoop jobs on large datasets and wants a managed cluster service. Which service?",
+  "choices": [
+   {
+    "text": "Amazon EMR",
+    "correct": true,
+    "why": "Managed Spark and Hadoop clusters."
+   },
+   {
+    "text": "Amazon Lightsail",
+    "correct": false,
+    "why": "Simple virtual servers."
+   },
+   {
+    "text": "Amazon Cognito",
+    "correct": false,
+    "why": "Customer identity."
+   },
+   {
+    "text": "AWS Certificate Manager",
+    "correct": false,
+    "why": "TLS certificates."
+   }
+  ],
+  "explanation": "Amazon EMR is a managed big data platform for frameworks such as Spark, Hadoop and Hive.",
+  "source": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-what-is-emr.html",
+  "task": "3.5"
+ },
+ {
+  "key": "saa-transfer-family",
+  "domain": 3,
+  "text": "Business partners must upload files with SFTP, and the files should land directly in S3 without running servers. Which service?",
+  "choices": [
+   {
+    "text": "AWS Transfer Family",
+    "correct": true,
+    "why": "Managed SFTP endpoint writing to S3."
+   },
+   {
+    "text": "Amazon CloudFront",
+    "correct": false,
+    "why": "Content delivery."
+   },
+   {
+    "text": "AWS Snowball",
+    "correct": false,
+    "why": "Physical device transfer."
+   },
+   {
+    "text": "Amazon SQS",
+    "correct": false,
+    "why": "Message queue."
+   }
+  ],
+  "explanation": "AWS Transfer Family offers managed SFTP, FTPS and FTP endpoints backed by S3 or EFS.",
+  "source": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html",
+  "task": "3.5"
+ },
+ {
+  "key": "saa-athena-cost",
+  "domain": 3,
+  "text": "How can a team reduce the cost of Athena queries on a large dataset in S3?",
+  "choices": [
+   {
+    "text": "Store data in a columnar format such as Parquet and partition it",
+    "correct": true,
+    "why": "Scans less data per query."
+   },
+   {
+    "text": "Keep the data as one large uncompressed CSV file",
+    "correct": false,
+    "why": "Every query scans the whole file."
+   },
+   {
+    "text": "Run each query twice and keep the cheaper result",
+    "correct": false,
+    "why": "Doubles the cost."
+   },
+   {
+    "text": "Move the data to S3 Glacier Deep Archive to lower storage cost",
+    "correct": false,
+    "why": "Archive classes cannot be queried directly this way."
+   }
+  ],
+  "explanation": "Athena charges by the data scanned. Columnar formats such as Parquet, compression and partitioning reduce the amount scanned.",
+  "source": "https://docs.aws.amazon.com/athena/latest/ug/performance-tuning.html",
+  "task": "3.5"
+ },
+ {
+  "key": "saa-managed-flink",
+  "domain": 3,
+  "text": "A company wants to run continuous SQL or Apache Flink analytics on a live Kinesis stream. Which service?",
+  "choices": [
+   {
+    "text": "Amazon Managed Service for Apache Flink",
+    "correct": true,
+    "why": "Real-time analytics on streams."
+   },
+   {
+    "text": "Amazon QuickSight dashboards connected to the stream",
+    "correct": false,
+    "why": "Visualizes data, it does not process streams."
+   },
+   {
+    "text": "An AWS Glue crawler running on the stream",
+    "correct": false,
+    "why": "Discovers schemas in stored data."
+   },
+   {
+    "text": "Amazon Athena queries run on the stream",
+    "correct": false,
+    "why": "Queries data at rest in S3."
+   }
+  ],
+  "explanation": "Amazon Managed Service for Apache Flink processes and analyzes streaming data in real time.",
+  "source": "https://docs.aws.amazon.com/managed-flink/latest/java/what-is.html",
+  "task": "3.5"
+ },
+ {
+  "key": "saa-lifecycle",
+  "domain": 4,
+  "text": "Application logs in S3 are read often for 30 days, rarely for the next 11 months, then are no longer needed. How can storage cost be reduced without manual work?",
+  "choices": [
+   {
+    "text": "An S3 Lifecycle rule that transitions the logs to a cheaper class and expires them later",
+    "correct": true,
+    "why": "Automatic tiering and cleanup."
+   },
+   {
+    "text": "Keep all logs in S3 Standard and review the bill every quarter",
+    "correct": false,
+    "why": "Highest storage price for cold data, and nothing is automatic."
+   },
+   {
+    "text": "Move the logs to an EBS volume attached to a small instance",
+    "correct": false,
+    "why": "EBS costs more per GB than S3 and needs an instance."
+   },
+   {
+    "text": "Run a monthly script on an EC2 instance that deletes old logs",
+    "correct": false,
+    "why": "Manual upkeep, and no cheaper tier in between."
+   }
+  ],
+  "explanation": "An S3 Lifecycle configuration can transition objects to a cheaper storage class after 30 days and expire them after a year.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html",
+  "task": "4.1"
+ },
+ {
+  "key": "saa-intelligent-tiering",
+  "domain": 4,
+  "text": "A dataset in S3 has access patterns nobody can predict. How can the company lower cost without retrieval fees or manual analysis?",
+  "choices": [
+   {
+    "text": "S3 Intelligent-Tiering",
+    "correct": true,
+    "why": "Automatic tiering with no retrieval charges."
+   },
+   {
+    "text": "S3 Glacier Deep Archive for everything",
+    "correct": false,
+    "why": "Retrieval takes hours and costs extra."
+   },
+   {
+    "text": "S3 One Zone-IA for everything",
+    "correct": false,
+    "why": "Lower durability and retrieval fees."
+   },
+   {
+    "text": "S3 Standard only",
+    "correct": false,
+    "why": "No automatic savings."
+   }
+  ],
+  "explanation": "S3 Intelligent-Tiering moves objects between access tiers automatically, with no retrieval fees, for a small monitoring charge per object.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering.html",
+  "task": "4.1"
+ },
+ {
+  "key": "saa-deep-archive",
+  "domain": 4,
+  "text": "Compliance data must be kept for seven years and is almost never read. A retrieval delay of up to 12 hours is fine. Which class is cheapest?",
+  "choices": [
+   {
+    "text": "S3 Glacier Deep Archive",
+    "correct": true,
+    "why": "Lowest cost for rarely accessed archives."
+   },
+   {
+    "text": "S3 Standard",
+    "correct": false,
+    "why": "Highest storage price here."
+   },
+   {
+    "text": "S3 Standard-IA",
+    "correct": false,
+    "why": "Cheaper than Standard but costs more than Deep Archive."
+   },
+   {
+    "text": "S3 Glacier Instant Retrieval",
+    "correct": false,
+    "why": "Millisecond access that this data does not need."
+   }
+  ],
+  "explanation": "S3 Glacier Deep Archive is the lowest-cost storage class, designed for data accessed rarely, with retrieval in hours.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+  "task": "4.1"
+ },
+ {
+  "key": "saa-glacier-ir",
+  "domain": 4,
+  "text": "Medical images are accessed about once a quarter and must open in milliseconds when needed. Which class balances cost and access?",
+  "choices": [
+   {
+    "text": "S3 Glacier Instant Retrieval",
+    "correct": true,
+    "why": "Archive pricing with millisecond access."
+   },
+   {
+    "text": "S3 Glacier Deep Archive",
+    "correct": false,
+    "why": "Retrieval takes hours."
+   },
+   {
+    "text": "S3 Glacier Flexible Retrieval",
+    "correct": false,
+    "why": "Retrieval takes minutes to hours."
+   },
+   {
+    "text": "S3 Express One Zone",
+    "correct": false,
+    "why": "Built for latency-sensitive workloads, at a higher price."
+   }
+  ],
+  "explanation": "S3 Glacier Instant Retrieval offers low-cost storage for rarely accessed data with millisecond retrieval.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+  "task": "4.1"
+ },
+ {
+  "key": "saa-standard-min-duration",
+  "domain": 4,
+  "text": "Temporary export files are written to S3 and deleted after 10 days. Which class is the cheapest choice overall?",
+  "choices": [
+   {
+    "text": "S3 Standard",
+    "correct": true,
+    "why": "No minimum storage duration charge."
+   },
+   {
+    "text": "S3 Standard-IA",
+    "correct": false,
+    "why": "Billed for at least 30 days."
+   },
+   {
+    "text": "S3 Glacier Flexible Retrieval",
+    "correct": false,
+    "why": "Billed for at least 90 days."
+   },
+   {
+    "text": "S3 Glacier Deep Archive",
+    "correct": false,
+    "why": "Billed for at least 180 days."
+   }
+  ],
+  "explanation": "S3 Standard-IA and other infrequent access classes have a minimum storage duration of 30 days, so deleting earlier is still billed for 30 days. S3 Standard has no minimum duration.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+  "task": "4.1"
+ },
+ {
+  "key": "saa-one-zone-ia",
+  "domain": 4,
+  "text": "Thumbnails can be regenerated from the originals, are read rarely, and losing a copy if an Availability Zone fails is acceptable. Which class cuts cost?",
+  "choices": [
+   {
+    "text": "S3 One Zone-IA",
+    "correct": true,
+    "why": "Cheaper, single AZ, suits re-creatable data."
+   },
+   {
+    "text": "S3 Standard",
+    "correct": false,
+    "why": "Stores across at least three zones at a higher price."
+   },
+   {
+    "text": "S3 Standard-IA",
+    "correct": false,
+    "why": "Multi-AZ and more expensive than One Zone-IA."
+   },
+   {
+    "text": "S3 Express One Zone",
+    "correct": false,
+    "why": "A performance class, not the cheapest option."
+   }
+  ],
+  "explanation": "S3 One Zone-IA stores data in a single Availability Zone at a lower price than Standard-IA.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+  "task": "4.1"
+ },
+ {
+  "key": "saa-abort-mpu",
+  "domain": 4,
+  "text": "Failed multipart uploads leave invisible parts in a bucket that still cost money. What stops this?",
+  "choices": [
+   {
+    "text": "A lifecycle rule that aborts incomplete multipart uploads",
+    "correct": true,
+    "why": "Cleans up unused parts automatically."
+   },
+   {
+    "text": "Turn on S3 Versioning so old parts are kept as versions",
+    "correct": false,
+    "why": "Versioning keeps more data and does not clean up parts."
+   },
+   {
+    "text": "Enable Transfer Acceleration to finish uploads faster",
+    "correct": false,
+    "why": "Adds a charge and does not remove leftover parts."
+   },
+   {
+    "text": "Turn on Requester Pays so uploaders cover the stored parts",
+    "correct": false,
+    "why": "Changes who pays for requests and transfer, not for stored parts."
+   }
+  ],
+  "explanation": "A lifecycle rule can abort incomplete multipart uploads after a number of days, which removes the stored parts.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html",
+  "task": "4.1"
+ },
+ {
+  "key": "saa-gp2-gp3",
+  "domain": 4,
+  "text": "A company runs many gp2 volumes. What is a simple change that usually lowers the cost per GB without losing baseline performance?",
+  "choices": [
+   {
+    "text": "Change the volumes from gp2 to gp3",
+    "correct": true,
+    "why": "Lower price per GB and a good baseline."
+   },
+   {
+    "text": "Change them to io2",
+    "correct": false,
+    "why": "Provisioned IOPS volumes cost more."
+   },
+   {
+    "text": "Detach them and keep them",
+    "correct": false,
+    "why": "Unused volumes still cost money."
+   },
+   {
+    "text": "Move them to instance store",
+    "correct": false,
+    "why": "Not durable and not a conversion option."
+   }
+  ],
+  "explanation": "gp3 volumes have a lower price per GB than gp2 and include 3,000 IOPS and 125 MiB/s baseline. Volumes can be modified in place.",
+  "source": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html",
+  "task": "4.1"
+ },
+ {
+  "key": "saa-dlm",
+  "domain": 4,
+  "text": "EBS snapshots pile up and nobody deletes the old ones. How can snapshot creation and deletion be automated?",
+  "choices": [
+   {
+    "text": "Amazon Data Lifecycle Manager policies",
+    "correct": true,
+    "why": "Automated schedule and retention."
+   },
+   {
+    "text": "Larger EBS volumes with more provisioned IOPS",
+    "correct": false,
+    "why": "Does not manage snapshots."
+   },
+   {
+    "text": "AWS Shield Advanced protection on the volumes",
+    "correct": false,
+    "why": "DDoS protection, unrelated to snapshots."
+   },
+   {
+    "text": "An SQS queue that stores snapshot deletion requests",
+    "correct": false,
+    "why": "A queue does not run snapshot lifecycle policies."
+   }
+  ],
+  "explanation": "Amazon Data Lifecycle Manager creates and deletes EBS snapshots on a schedule using retention rules.",
+  "source": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html",
+  "task": "4.1"
+ },
+ {
+  "key": "saa-efs-lifecycle",
+  "domain": 4,
+  "text": "Most files on an EFS file system have not been touched for weeks. How can the company lower the storage cost?",
+  "choices": [
+   {
+    "text": "Turn on EFS lifecycle management to move cold files to Infrequent Access",
+    "correct": true,
+    "why": "Lower price per GB for cold data."
+   },
+   {
+    "text": "Switch the file system to provisioned throughput mode",
+    "correct": false,
+    "why": "Changes throughput billing, not the storage class of cold files."
+   },
+   {
+    "text": "Copy all files to instance store volumes on the application servers",
+    "correct": false,
+    "why": "Instance store is temporary and not shared."
+   },
+   {
+    "text": "Mount the file system on more instances to spread the data out",
+    "correct": false,
+    "why": "Does not change how much is stored or the price per GB."
+   }
+  ],
+  "explanation": "EFS lifecycle management moves files that are not accessed for a set period to the Infrequent Access storage class, which costs less.",
+  "source": "https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html",
+  "task": "4.1"
+ },
+ {
+  "key": "saa-requester-pays",
+  "domain": 4,
+  "text": "A company shares a large public dataset in S3 and wants downloaders to pay for the data transfer and requests. Which feature?",
+  "choices": [
+   {
+    "text": "S3 Requester Pays",
+    "correct": true,
+    "why": "The requester bears request and transfer costs."
+   },
+   {
+    "text": "S3 Object Lock",
+    "correct": false,
+    "why": "Prevents deletion."
+   },
+   {
+    "text": "S3 Transfer Acceleration",
+    "correct": false,
+    "why": "Faster uploads, extra charge."
+   },
+   {
+    "text": "S3 Versioning",
+    "correct": false,
+    "why": "Keeps versions of objects."
+   }
+  ],
+  "explanation": "With Requester Pays, the requester pays for request and data transfer costs instead of the bucket owner. Requests must be authenticated.",
+  "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/RequesterPaysBuckets.html",
+  "task": "4.1"
+ },
+ {
+  "key": "saa-spot",
+  "domain": 4,
+  "text": "A fault-tolerant batch job can be interrupted and restarted. Which EC2 purchasing option lowers cost the most?",
+  "choices": [
+   {
+    "text": "Spot Instances",
+    "correct": true,
+    "why": "Deep discount for interruptible work."
+   },
+   {
+    "text": "On-Demand Instances",
+    "correct": false,
+    "why": "Full price."
+   },
+   {
+    "text": "Dedicated Hosts",
+    "correct": false,
+    "why": "Physical servers at a premium."
+   },
+   {
+    "text": "Reserved Instances for a one-off job",
+    "correct": false,
+    "why": "Commitments do not pay off for short jobs."
+   }
+  ],
+  "explanation": "Spot Instances use spare EC2 capacity at large discounts, up to 90 percent, but can be reclaimed with a two-minute notice.",
+  "source": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html",
+  "task": "4.2"
+ },
+ {
+  "key": "saa-spot-notice",
+  "domain": 4,
+  "text": "How much warning does EC2 normally give before it reclaims a Spot Instance?",
+  "choices": [
+   {
+    "text": "Two minutes",
+    "correct": true,
+    "why": "Applications can checkpoint or drain in that time."
+   },
+   {
+    "text": "No warning at all",
+    "correct": false,
+    "why": "A notice is sent."
+   },
+   {
+    "text": "One hour",
+    "correct": false,
+    "why": "Too long compared with the documented value."
+   },
+   {
+    "text": "Twenty-four hours",
+    "correct": false,
+    "why": "Not how Spot works."
+   }
+  ],
+  "explanation": "EC2 sends a Spot Instance interruption notice two minutes before the instance is stopped or terminated.",
+  "source": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html",
+  "task": "4.2"
+ },
+ {
+  "key": "saa-compute-savings-plan",
+  "domain": 4,
+  "text": "A company has steady compute usage across EC2, Fargate and Lambda, and may change instance families and Regions over the next year. Which commitment gives savings with flexibility?",
+  "choices": [
+   {
+    "text": "A Compute Savings Plan",
+    "correct": true,
+    "why": "Flexible across families, Regions and services."
+   },
+   {
+    "text": "A Standard Reserved Instance for one instance type",
+    "correct": false,
+    "why": "Tied to specific attributes."
+   },
+   {
+    "text": "Only Spot Instances",
+    "correct": false,
+    "why": "Interruptible and not for steady critical work."
+   },
+   {
+    "text": "On-Demand with no commitment",
+    "correct": false,
+    "why": "Highest price for steady use."
+   }
+  ],
+  "explanation": "Compute Savings Plans apply to EC2 regardless of family, size, Region or OS, and also to Fargate and Lambda, in exchange for a one or three-year spend commitment.",
+  "source": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html",
+  "task": "4.2"
+ },
+ {
+  "key": "saa-reserved-db",
+  "domain": 4,
+  "text": "A production workload runs on the same instance type, in one Region, 24 hours a day for the next three years. Which option usually costs least?",
+  "choices": [
+   {
+    "text": "A three-year Reserved Instance or Savings Plan commitment",
+    "correct": true,
+    "why": "Biggest discount for steady usage."
+   },
+   {
+    "text": "On-Demand Instances with no commitment, billed per second",
+    "correct": false,
+    "why": "Flexible, but the highest price for steady use."
+   },
+   {
+    "text": "Spot Instances requested for the whole three years",
+    "correct": false,
+    "why": "Can be interrupted, a poor fit for a steady production workload."
+   },
+   {
+    "text": "Launch a new On-Demand instance at the start of each month",
+    "correct": false,
+    "why": "Does not change the hourly price."
+   }
+  ],
+  "explanation": "A three-year commitment such as Reserved Instances or a Savings Plan gives the largest discount for steady usage.",
+  "source": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html",
+  "task": "4.2"
+ },
+ {
+  "key": "saa-on-demand",
+  "domain": 4,
+  "text": "A new application has unpredictable usage, must not be interrupted, and will run only for a few weeks. Which option fits?",
+  "choices": [
+   {
+    "text": "On-Demand Instances",
+    "correct": true,
+    "why": "No commitment, no interruptions."
+   },
+   {
+    "text": "Three-year Reserved Instances",
+    "correct": false,
+    "why": "A long commitment for a short project."
+   },
+   {
+    "text": "Spot Instances",
+    "correct": false,
+    "why": "Can be interrupted."
+   },
+   {
+    "text": "Dedicated Hosts with a three-year term",
+    "correct": false,
+    "why": "Expensive and long."
+   }
+  ],
+  "explanation": "On-Demand Instances need no commitment and no upfront payment, and are not interrupted by AWS. They suit short-term or unpredictable workloads.",
+  "source": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html",
+  "task": "4.2"
+ },
+ {
+  "key": "saa-compute-optimizer",
+  "domain": 4,
+  "text": "Which service analyzes utilization and recommends right-sized EC2 instances, EBS volumes and Lambda settings?",
+  "choices": [
+   {
+    "text": "AWS Compute Optimizer",
+    "correct": true,
+    "why": "Right-sizing recommendations from metrics."
+   },
+   {
+    "text": "AWS Artifact",
+    "correct": false,
+    "why": "Compliance reports."
+   },
+   {
+    "text": "Amazon Macie",
+    "correct": false,
+    "why": "Sensitive data discovery."
+   },
+   {
+    "text": "AWS Direct Connect",
+    "correct": false,
+    "why": "Network link."
+   }
+  ],
+  "explanation": "AWS Compute Optimizer uses utilization metrics to recommend optimal resource configurations.",
+  "source": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html",
+  "task": "4.2"
+ },
+ {
+  "key": "saa-instance-scheduler",
+  "domain": 4,
+  "text": "Development instances are only used during business hours but run 24 hours a day. What lowers the bill most simply?",
+  "choices": [
+   {
+    "text": "Schedule the instances to stop outside business hours",
+    "correct": true,
+    "why": "No compute charges while stopped."
+   },
+   {
+    "text": "Move the instances to a larger instance type for faster work",
+    "correct": false,
+    "why": "Raises the hourly price and does not stop idle time."
+   },
+   {
+    "text": "Turn on detailed monitoring so idle hours are visible",
+    "correct": false,
+    "why": "Adds a charge and only reports usage."
+   },
+   {
+    "text": "Attach extra EBS volumes to hold data overnight",
+    "correct": false,
+    "why": "Adds storage cost."
+   }
+  ],
+  "explanation": "Stop them outside working hours, for example with a schedule. Stopped instances do not incur compute charges.",
+  "source": "https://docs.aws.amazon.com/solutions/latest/instance-scheduler-on-aws/solution-overview.html",
+  "task": "4.2"
+ },
+ {
+  "key": "saa-lambda-sporadic",
+  "domain": 4,
+  "text": "A small API receives a few hundred requests a day, with long idle periods. Which compute option is likely cheapest?",
+  "choices": [
+   {
+    "text": "AWS Lambda behind API Gateway",
+    "correct": true,
+    "why": "Pay only when requests arrive."
+   },
+   {
+    "text": "An always-running m5.xlarge instance",
+    "correct": false,
+    "why": "Charged while idle."
+   },
+   {
+    "text": "A Dedicated Host",
+    "correct": false,
+    "why": "Charged continuously and meant for licensing needs."
+   },
+   {
+    "text": "A three-node EKS cluster",
+    "correct": false,
+    "why": "Always running worker nodes."
+   }
+  ],
+  "explanation": "With Lambda you pay per request and per duration, so idle time costs nothing. An always-on instance charges even while idle.",
+  "source": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+  "task": "4.2"
+ },
+ {
+  "key": "saa-dedicated-host",
+  "domain": 4,
+  "text": "A company must use existing per-socket software licenses tied to physical servers on AWS. Which EC2 option supports this?",
+  "choices": [
+   {
+    "text": "Dedicated Hosts",
+    "correct": true,
+    "why": "Visibility of sockets and cores for licensing."
+   },
+   {
+    "text": "Spot Instances",
+    "correct": false,
+    "why": "Shared capacity that can be reclaimed."
+   },
+   {
+    "text": "Burstable instances",
+    "correct": false,
+    "why": "Shared hardware."
+   },
+   {
+    "text": "Lambda functions",
+    "correct": false,
+    "why": "No server control."
+   }
+  ],
+  "explanation": "Dedicated Hosts give you a physical server, so you can use licenses that are bound to sockets or cores.",
+  "source": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html",
+  "task": "4.2"
+ },
+ {
+  "key": "saa-budgets",
+  "domain": 4,
+  "text": "A finance team wants an email when monthly spend is forecast to exceed a set amount. Which service?",
+  "choices": [
+   {
+    "text": "AWS Budgets",
+    "correct": true,
+    "why": "Threshold alerts on actual and forecast spend."
+   },
+   {
+    "text": "AWS Config",
+    "correct": false,
+    "why": "Configuration tracking."
+   },
+   {
+    "text": "AWS CloudTrail",
+    "correct": false,
+    "why": "API call logging."
+   },
+   {
+    "text": "Amazon Inspector",
+    "correct": false,
+    "why": "Vulnerability scanning."
+   }
+  ],
+  "explanation": "AWS Budgets lets you set cost and usage budgets and sends alerts when actual or forecasted values cross thresholds.",
+  "source": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html",
+  "task": "4.2"
+ },
+ {
+  "key": "saa-cost-tags",
+  "domain": 4,
+  "text": "A company wants to see spending per project and team in its bill. What should it use?",
+  "choices": [
+   {
+    "text": "Cost allocation tags on resources",
+    "correct": true,
+    "why": "Group costs by project or team."
+   },
+   {
+    "text": "Security groups per project",
+    "correct": false,
+    "why": "Network filters, not cost reports."
+   },
+   {
+    "text": "A separate Region per team",
+    "correct": false,
+    "why": "Does not give a cost breakdown by itself."
+   },
+   {
+    "text": "Amazon SNS topics",
+    "correct": false,
+    "why": "Notification topics."
+   }
+  ],
+  "explanation": "Activate cost allocation tags so that tagged resources appear in billing reports and Cost Explorer by tag.",
+  "source": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html",
+  "task": "4.2"
+ },
+ {
+  "key": "saa-consolidated-billing",
+  "domain": 4,
+  "text": "A company has many AWS accounts and wants one bill, and to share volume discounts and Savings Plans between them. What should it use?",
+  "choices": [
+   {
+    "text": "AWS Organizations consolidated billing",
+    "correct": true,
+    "why": "One bill and shared discounts."
+   },
+   {
+    "text": "Separate bills paid by each team",
+    "correct": false,
+    "why": "No shared discounts."
+   },
+   {
+    "text": "AWS Artifact",
+    "correct": false,
+    "why": "Compliance reports."
+   },
+   {
+    "text": "Amazon Route 53",
+    "correct": false,
+    "why": "DNS."
+   }
+  ],
+  "explanation": "AWS Organizations consolidated billing combines usage across accounts, so volume pricing tiers and commitment discounts can be shared.",
+  "source": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/consolidated-billing.html",
+  "task": "4.2"
+ },
+ {
+  "key": "saa-anomaly",
+  "domain": 4,
+  "text": "How can a company be alerted automatically when spending suddenly jumps in an unexpected way?",
+  "choices": [
+   {
+    "text": "AWS Cost Anomaly Detection",
+    "correct": true,
+    "why": "Detects unusual spend patterns."
+   },
+   {
+    "text": "AWS Shield Advanced",
+    "correct": false,
+    "why": "DDoS protection."
+   },
+   {
+    "text": "Amazon GuardDuty",
+    "correct": false,
+    "why": "Threat detection."
+   },
+   {
+    "text": "AWS Snowball",
+    "correct": false,
+    "why": "Data transfer device."
+   }
+  ],
+  "explanation": "AWS Cost Anomaly Detection uses machine learning to detect unusual spend and sends alerts.",
+  "source": "https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html",
+  "task": "4.2"
+ },
+ {
+  "key": "saa-rds-ri",
+  "domain": 4,
+  "text": "A production RDS instance runs continuously for years on the same instance class. How can its cost be reduced?",
+  "choices": [
+   {
+    "text": "Buy Reserved DB instances",
+    "correct": true,
+    "why": "Discount for steady usage."
+   },
+   {
+    "text": "Run it on Spot Instances",
+    "correct": false,
+    "why": "RDS instances are not run on Spot capacity."
+   },
+   {
+    "text": "Switch to Multi-AZ",
+    "correct": false,
+    "why": "Improves availability and costs more."
+   },
+   {
+    "text": "Add read replicas",
+    "correct": false,
+    "why": "Adds more instances."
+   }
+  ],
+  "explanation": "Reserved DB instances give a lower hourly rate in exchange for a one or three-year commitment on a specific instance class.",
+  "source": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithReservedDBInstances.html",
+  "task": "4.3"
+ },
+ {
+  "key": "saa-ddb-ia",
+  "domain": 4,
+  "text": "A DynamoDB table holds large amounts of data that is rarely read. Which feature lowers the storage cost?",
+  "choices": [
+   {
+    "text": "The DynamoDB Standard-IA table class",
+    "correct": true,
+    "why": "Lower storage price for rarely read data."
+   },
+   {
+    "text": "Global tables",
+    "correct": false,
+    "why": "Replicates data and increases cost."
+   },
+   {
+    "text": "DAX",
+    "correct": false,
+    "why": "Adds a cache cluster cost."
+   },
+   {
+    "text": "Larger provisioned capacity",
+    "correct": false,
+    "why": "Raises the bill."
+   }
+  ],
+  "explanation": "The DynamoDB Standard-Infrequent Access table class costs less to store than Standard, with higher request charges.",
+  "source": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.TableClasses.html",
+  "task": "4.3"
+ },
+ {
+  "key": "saa-ddb-ttl",
+  "domain": 4,
+  "text": "Old session items in a DynamoDB table should disappear automatically after a week without spending write capacity on deletes. What can be used?",
+  "choices": [
+   {
+    "text": "Enable TTL on an expiry attribute",
+    "correct": true,
+    "why": "Expired items are deleted at no write-capacity cost."
+   },
+   {
+    "text": "A nightly script that deletes items one by one",
+    "correct": false,
+    "why": "Uses write capacity and needs maintenance."
+   },
+   {
+    "text": "Switch to on-demand mode",
+    "correct": false,
+    "why": "Does not delete anything."
+   },
+   {
+    "text": "Create a global secondary index",
+    "correct": false,
+    "why": "Adds storage and cost."
+   }
+  ],
+  "explanation": "Time to Live (TTL) removes expired items automatically, and these deletes do not consume write capacity.",
+  "source": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html",
+  "task": "4.3"
+ },
+ {
+  "key": "saa-ddb-provisioned",
+  "domain": 4,
+  "text": "A DynamoDB table has steady and predictable traffic. Which capacity mode is typically cheaper?",
+  "choices": [
+   {
+    "text": "Provisioned capacity with auto scaling",
+    "correct": true,
+    "why": "Cheaper per request for predictable load."
+   },
+   {
+    "text": "On-demand capacity mode, which suits spiky and unknown traffic",
+    "correct": false,
+    "why": "Costs more per request when traffic is steady."
+   },
+   {
+    "text": "Global tables across three Regions",
+    "correct": false,
+    "why": "Replication adds cost."
+   },
+   {
+    "text": "DAX clusters in every Region",
+    "correct": false,
+    "why": "Adds cache nodes to the bill."
+   }
+  ],
+  "explanation": "Provisioned capacity, optionally with auto scaling, is usually cheaper than on-demand for predictable traffic.",
+  "source": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/capacity-mode.html",
+  "task": "4.3"
+ },
+ {
+  "key": "saa-rds-stop",
+  "domain": 4,
+  "text": "A non-production RDS database is used only on weekdays. What can reduce the cost on weekends?",
+  "choices": [
+   {
+    "text": "Stop the DB instance when it is not needed",
+    "correct": true,
+    "why": "No instance-hour charges while stopped."
+   },
+   {
+    "text": "Convert it to Multi-AZ",
+    "correct": false,
+    "why": "Raises the cost."
+   },
+   {
+    "text": "Delete the automated backups only",
+    "correct": false,
+    "why": "Saves little and loses recovery options."
+   },
+   {
+    "text": "Switch the storage to instance store",
+    "correct": false,
+    "why": "Not an option for RDS."
+   }
+  ],
+  "explanation": "You can stop an RDS instance temporarily so that compute is not billed, though storage is. AWS restarts it automatically after seven days.",
+  "source": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html",
+  "task": "4.3"
+ },
+ {
+  "key": "saa-data-transfer-in",
+  "domain": 4,
+  "text": "Which data transfer is generally free of charge on AWS?",
+  "choices": [
+   {
+    "text": "Data transferred in from the internet",
+    "correct": true,
+    "why": "Inbound transfer is not charged."
+   },
+   {
+    "text": "Data transferred out to the internet",
+    "correct": false,
+    "why": "Charged per GB after a free tier."
+   },
+   {
+    "text": "Data replicated to another Region",
+    "correct": false,
+    "why": "Inter-Region transfer is charged."
+   },
+   {
+    "text": "Data between Availability Zones",
+    "correct": false,
+    "why": "Charged per GB in each direction."
+   }
+  ],
+  "explanation": "Data transferred into AWS from the internet is free. Data transferred out to the internet and between Regions is charged.",
+  "source": "https://aws.amazon.com/ec2/pricing/on-demand/",
+  "task": "4.4"
+ },
+ {
+  "key": "saa-cloudfront-cost",
+  "domain": 4,
+  "text": "A site serves large downloads from S3 directly and pays high data transfer charges. What may lower the cost?",
+  "choices": [
+   {
+    "text": "Serve the files through Amazon CloudFront",
+    "correct": true,
+    "why": "Cached delivery, and origin to CloudFront transfer is free."
+   },
+   {
+    "text": "Serve them from larger EC2 instances",
+    "correct": false,
+    "why": "Adds compute cost and transfer charges."
+   },
+   {
+    "text": "Switch all traffic to NAT gateways",
+    "correct": false,
+    "why": "NAT gateways add data processing charges."
+   },
+   {
+    "text": "Enable Transfer Acceleration for downloads",
+    "correct": false,
+    "why": "Adds a charge."
+   }
+  ],
+  "explanation": "Data transfer from S3 to CloudFront is free, and CloudFront data transfer out can be cheaper than serving directly from S3, while caching reduces requests to the origin.",
+  "source": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
+  "task": "4.4"
+ },
+ {
+  "key": "saa-same-az",
+  "domain": 4,
+  "text": "Two chatty application tiers exchange terabytes of data a month across Availability Zones and generate transfer charges. What can lower the cost, at some cost to resilience?",
+  "choices": [
+   {
+    "text": "Place the chatty tiers in the same AZ",
+    "correct": true,
+    "why": "Same-AZ private traffic is not charged, but resilience drops."
+   },
+   {
+    "text": "Use public IP addresses between the tiers",
+    "correct": false,
+    "why": "Traffic via public IPs is charged."
+   },
+   {
+    "text": "Use a bigger NAT gateway",
+    "correct": false,
+    "why": "Adds cost."
+   },
+   {
+    "text": "Use more Regions",
+    "correct": false,
+    "why": "Inter-Region transfer costs more."
+   }
+  ],
+  "explanation": "Traffic between instances in the same AZ over private IPs is not charged, while cross-AZ traffic is. Keeping chatty components in the same zone reduces transfer cost.",
+  "source": "https://aws.amazon.com/ec2/pricing/on-demand/",
+  "task": "4.4"
+ },
+ {
+  "key": "saa-dx-cost",
+  "domain": 4,
+  "text": "A company transfers tens of terabytes out of AWS to its data center every month over the internet. What may reduce the transfer cost?",
+  "choices": [
+   {
+    "text": "AWS Direct Connect",
+    "correct": true,
+    "why": "Lower data transfer out rate than the internet."
+   },
+   {
+    "text": "More NAT gateways",
+    "correct": false,
+    "why": "Charged per GB processed."
+   },
+   {
+    "text": "Larger instances",
+    "correct": false,
+    "why": "Do not change transfer pricing."
+   },
+   {
+    "text": "S3 Intelligent-Tiering",
+    "correct": false,
+    "why": "Storage tiering, not transfer pricing."
+   }
+  ],
+  "explanation": "AWS Direct Connect has lower data transfer out rates than the internet, and gives consistent bandwidth.",
+  "source": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+  "task": "4.4"
+ },
+ {
+  "key": "saa-nat-cost",
+  "domain": 4,
+  "text": "A development environment has three Availability Zones, and NAT gateway costs are high. Resilience is not a priority there. What can cut the cost?",
+  "choices": [
+   {
+    "text": "Use one NAT gateway instead of one per AZ",
+    "correct": true,
+    "why": "Fewer hourly charges, less resilience."
+   },
+   {
+    "text": "Add a NAT gateway in every subnet",
+    "correct": false,
+    "why": "Raises the cost."
+   },
+   {
+    "text": "Give every instance a public IP and an internet gateway",
+    "correct": false,
+    "why": "Changes the security design and public IPv4 addresses are charged."
+   },
+   {
+    "text": "Enable Shield Advanced",
+    "correct": false,
+    "why": "Costs far more."
+   }
+  ],
+  "explanation": "Each NAT gateway is billed per hour plus per GB processed. For non-critical environments, one NAT gateway can serve several subnets, at the cost of cross-AZ traffic and a single point of failure.",
+  "source": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+  "task": "4.4"
+ },
+ {
+  "key": "saa-endpoint-nat",
+  "domain": 4,
+  "text": "Private instances send large amounts of data to S3 through a NAT gateway and the data processing charges are high. What is the cheapest fix?",
+  "choices": [
+   {
+    "text": "Add a gateway VPC endpoint for S3",
+    "correct": true,
+    "why": "Bypasses the NAT gateway at no charge."
+   },
+   {
+    "text": "Add a second NAT gateway",
+    "correct": false,
+    "why": "Adds an hourly charge."
+   },
+   {
+    "text": "Use an interface endpoint for S3 in every subnet",
+    "correct": false,
+    "why": "Costs per hour and per GB."
+   },
+   {
+    "text": "Move the instances to a public subnet",
+    "correct": false,
+    "why": "Changes the security posture."
+   }
+  ],
+  "explanation": "A gateway VPC endpoint for S3 routes traffic privately with no hourly or per-GB charge, so it no longer passes through the NAT gateway.",
+  "source": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html",
+  "task": "4.4"
+ },
+ {
+  "key": "saa-public-ipv4",
+  "domain": 4,
+  "text": "Which statement about public IPv4 addresses on AWS is correct?",
+  "choices": [
+   {
+    "text": "They are charged per hour, whether attached or not",
+    "correct": true,
+    "why": "Release addresses you do not need."
+   },
+   {
+    "text": "They are free when attached to a running instance",
+    "correct": false,
+    "why": "All public IPv4 addresses are charged."
+   },
+   {
+    "text": "They are free for the first ten addresses in every account",
+    "correct": false,
+    "why": "No such allowance."
+   },
+   {
+    "text": "They are free if the instance is in a private subnet",
+    "correct": false,
+    "why": "Private subnets do not hold public addresses by default."
+   }
+  ],
+  "explanation": "AWS charges for all public IPv4 addresses, whether in use or idle, so unneeded addresses should be released.",
+  "source": "https://aws.amazon.com/vpc/pricing/",
+  "task": "4.4"
+ }
+]

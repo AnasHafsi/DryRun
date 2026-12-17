@@ -186,6 +186,7 @@ type QuestionRow struct {
 	Reviewed, Active bool
 	Task             string
 	Domain           int
+	Cert             string
 }
 
 type option struct {
@@ -211,7 +212,7 @@ func (a *App) options(query string) ([]option, error) {
 }
 
 func (a *App) taskOptions() ([]option, error) {
-	return a.options(`SELECT t.id, t.code || ' ' || t.title FROM tasks t JOIN domains d ON d.id = t.domain_id
+	return a.options(`SELECT t.id, c.code || ' ' || t.code || ' ' || t.title FROM tasks t JOIN domains d ON d.id = t.domain_id
 		JOIN certifications c ON c.id = d.cert_id ORDER BY c.name, d.number, t.code`)
 }
 
@@ -235,6 +236,9 @@ func (a *App) adminQuestions(w http.ResponseWriter, r *http.Request, c *Ctx) {
 	case "no":
 		where = append(where, "q.active = 0")
 	}
+	if id := atoi(q.Get("cert")); id > 0 {
+		where, args = append(where, "q.domain_id IN (SELECT id FROM domains WHERE cert_id = ?)"), append(args, id)
+	}
 	if id := atoi(q.Get("domain")); id > 0 {
 		where, args = append(where, "q.domain_id = ?"), append(args, id)
 	}
@@ -251,8 +255,8 @@ func (a *App) adminQuestions(w http.ResponseWriter, r *http.Request, c *Ctx) {
 	a.db.QueryRow(`SELECT COUNT(*) FROM questions q WHERE `+clause, args...).Scan(&total)
 	pages := max((total+questionsPerPage-1)/questionsPerPage, 1)
 	page := min(max(atoiDefault(q.Get("page"), 1), 1), pages)
-	rows, err := a.db.Query(`SELECT q.id, q.text, q.reviewed, q.active, COALESCE(t.code, ''), d.number
-		FROM questions q JOIN domains d ON d.id = q.domain_id LEFT JOIN tasks t ON t.id = q.task_id
+	rows, err := a.db.Query(`SELECT q.id, q.text, q.reviewed, q.active, COALESCE(t.code, ''), d.number, c.code
+		FROM questions q JOIN domains d ON d.id = q.domain_id JOIN certifications c ON c.id = d.cert_id LEFT JOIN tasks t ON t.id = q.task_id
 		WHERE `+clause+` ORDER BY q.id LIMIT ? OFFSET ?`,
 		append(args, questionsPerPage, (page-1)*questionsPerPage)...)
 	if err != nil {
@@ -264,7 +268,7 @@ func (a *App) adminQuestions(w http.ResponseWriter, r *http.Request, c *Ctx) {
 	for rows.Next() {
 		var row QuestionRow
 		var rev, act int
-		if err := rows.Scan(&row.ID, &row.Text, &rev, &act, &row.Task, &row.Domain); err != nil {
+		if err := rows.Scan(&row.ID, &row.Text, &rev, &act, &row.Task, &row.Domain, &row.Cert); err != nil {
 			a.serverError(w, err)
 			return
 		}
@@ -273,6 +277,7 @@ func (a *App) adminQuestions(w http.ResponseWriter, r *http.Request, c *Ctx) {
 	}
 	domains, _ := a.domainOptions()
 	tasks, _ := a.taskOptions()
+	certs, _ := a.options(`SELECT id, code || ' ' || name FROM certifications ORDER BY name`)
 	link := func(page int) string {
 		v := url.Values{}
 		for k, vals := range q {
@@ -291,8 +296,8 @@ func (a *App) adminQuestions(w http.ResponseWriter, r *http.Request, c *Ctx) {
 	c.render(w, 200, "admin_questions.html", map[string]any{
 		"Rows": list, "Total": total, "Page": page, "Pages": pages,
 		"PrevURL": link(page - 1), "NextURL": link(page + 1), "Here": link(page),
-		"Domains": domains, "Tasks": tasks,
-		"F": map[string]string{"reviewed": q.Get("reviewed"), "active": q.Get("active"), "domain": q.Get("domain"),
+		"Domains": domains, "Tasks": tasks, "Certs": certs,
+		"F": map[string]string{"reviewed": q.Get("reviewed"), "active": q.Get("active"), "cert": q.Get("cert"), "domain": q.Get("domain"),
 			"task": q.Get("task"), "q": q.Get("q")},
 		"Done": q.Get("done"),
 	})

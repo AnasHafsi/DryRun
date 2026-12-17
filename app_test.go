@@ -665,13 +665,26 @@ func TestReimportKeepsAdminEdits(t *testing.T) {
 
 func TestPackCounts(t *testing.T) {
 	e := newEnv(t)
-	var questions, choices, domains, tasks int
-	e.a.db.QueryRow(`SELECT COUNT(*) FROM questions`).Scan(&questions)
-	e.a.db.QueryRow(`SELECT COUNT(*) FROM choices`).Scan(&choices)
-	e.a.db.QueryRow(`SELECT COUNT(*) FROM domains`).Scan(&domains)
-	e.a.db.QueryRow(`SELECT COUNT(*) FROM tasks`).Scan(&tasks)
-	if questions != 165 || choices != 668 || domains != 4 || tasks != 19 {
-		t.Fatalf("questions %d, choices %d, domains %d, tasks %d", questions, choices, domains, tasks)
+	for _, want := range []struct {
+		slug                               string
+		questions, choices, domains, tasks int
+	}{
+		{"aws-clf-c02", 165, 668, 4, 19},
+		{"aws-saa-c03", 184, 737, 4, 14},
+	} {
+		var questions, choices, domains, tasks int
+		e.a.db.QueryRow(`SELECT COUNT(*) FROM questions q JOIN domains d ON d.id = q.domain_id JOIN certifications c ON c.id = d.cert_id WHERE c.slug = ?`, want.slug).Scan(&questions)
+		e.a.db.QueryRow(`SELECT COUNT(*) FROM choices ch JOIN questions q ON q.id = ch.question_id JOIN domains d ON d.id = q.domain_id JOIN certifications c ON c.id = d.cert_id WHERE c.slug = ?`, want.slug).Scan(&choices)
+		e.a.db.QueryRow(`SELECT COUNT(*) FROM domains d JOIN certifications c ON c.id = d.cert_id WHERE c.slug = ?`, want.slug).Scan(&domains)
+		e.a.db.QueryRow(`SELECT COUNT(*) FROM tasks t JOIN domains d ON d.id = t.domain_id JOIN certifications c ON c.id = d.cert_id WHERE c.slug = ?`, want.slug).Scan(&tasks)
+		if questions != want.questions || choices != want.choices || domains != want.domains || tasks != want.tasks {
+			t.Fatalf("%s: questions %d, choices %d, domains %d, tasks %d", want.slug, questions, choices, domains, tasks)
+		}
+	}
+	var noSource int
+	e.a.db.QueryRow(`SELECT COUNT(*) FROM questions WHERE source_url NOT LIKE 'https://%' OR explanation = ''`).Scan(&noSource)
+	if noSource != 0 {
+		t.Fatalf("%d questions have no source link or explanation", noSource)
 	}
 }
 
@@ -777,8 +790,9 @@ func TestPathsPage(t *testing.T) {
 	contains(t, body, "DevOps and platform")
 	contains(t, body, "AWS Certified DevOps Engineer – Professional")
 	contains(t, body, "CKAD")
-	// the one pack we have links to practice, the others say so
+	// the packs we have link to practice, the others say so
 	contains(t, body, `href="/c/aws-clf-c02/"`)
+	contains(t, body, `href="/c/aws-saa-c03/"`)
 	contains(t, body, "Not in DryRun yet")
 	_, home := e.get("/")
 	contains(t, home, `href="/paths/"`)

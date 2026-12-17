@@ -32,7 +32,7 @@ var certPaths = []Path{
 				Why: "Building and deploying apps on AWS: Lambda, API Gateway, DynamoDB, CI/CD and secure access with IAM."},
 			{Name: "Certified Kubernetes Application Developer (CKAD)", Level: "Hands-on",
 				Why: "Running your app on Kubernetes. A practical exam in a live terminal, not multiple choice."},
-			{Name: "AWS Certified Solutions Architect – Associate", Level: "Associate", Optional: true,
+			{Name: "AWS Certified Solutions Architect – Associate", Level: "Associate", Code: "SAA-C03", Optional: true,
 				Why: "Widens your view from one application to the design of a whole system."},
 		},
 	},
@@ -42,7 +42,7 @@ var certPaths = []Path{
 		Steps: []PathStep{
 			{Name: "AWS Certified Cloud Practitioner", Level: "Foundational", Code: "CLF-C02",
 				Why: "The shared starting point: core services, pricing and security basics."},
-			{Name: "AWS Certified Solutions Architect – Associate", Level: "Associate",
+			{Name: "AWS Certified Solutions Architect – Associate", Level: "Associate", Code: "SAA-C03",
 				Why: "Networking, storage, availability and cost. Most DevOps work rests on this."},
 			{Name: "AWS Certified CloudOps Engineer – Associate", Level: "Associate",
 				Why: "Deploying, monitoring and troubleshooting running systems. It replaced the SysOps Administrator exam in 2025."},
@@ -60,7 +60,7 @@ var certPaths = []Path{
 		Steps: []PathStep{
 			{Name: "AWS Certified Cloud Practitioner", Level: "Foundational", Code: "CLF-C02",
 				Why: "Gets the vocabulary and the main services in place."},
-			{Name: "AWS Certified Solutions Architect – Associate", Level: "Associate",
+			{Name: "AWS Certified Solutions Architect – Associate", Level: "Associate", Code: "SAA-C03",
 				Why: "Designing secure, resilient, fast and affordable architectures."},
 			{Name: "AWS Certified Solutions Architect – Professional", Level: "Professional",
 				Why: "Complex designs: many accounts, migrations and trade-offs between cost and risk."},

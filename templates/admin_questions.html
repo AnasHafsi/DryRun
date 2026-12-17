@@ -15,6 +15,8 @@
     <option value="yes"{{if eq .F.active "yes"}} selected{{end}}>Active</option>
     <option value="no"{{if eq .F.active "no"}} selected{{end}}>Hidden</option>
   </select>
+  <select name="cert" aria-label="Certification"><option value="">Any certification</option>
+    {{range .Certs}}<option value="{{.ID}}"{{if eq (printf "%d" .ID) $.F.cert}} selected{{end}}>{{.Label}}</option>{{end}}</select>
   <div class="pair">
     <select name="domain" aria-label="Topic area"><option value="">Any topic area</option>
       {{range .Domains}}<option value="{{.ID}}"{{if eq (printf "%d" .ID) $.F.domain}} selected{{end}}>{{.Label}}</option>{{end}}</select>
@@ -40,7 +42,7 @@
   <div class="qrow">
     <input type="checkbox" name="id" value="{{.ID}}" aria-label="Select question {{.ID}}">
     <div><a href="/admin/questions/{{.ID}}/">{{.Text}}</a>
-      <span class="meta-line">{{if .Task}}Topic {{.Task}}{{else}}Area {{.Domain}}, no topic{{end}}{{if not .Reviewed}}, not reviewed yet{{end}}{{if not .Active}}, hidden{{end}}</span></div>
+      <span class="meta-line">{{.Cert}}, {{if .Task}}topic {{.Task}}{{else}}area {{.Domain}}, no topic{{end}}{{if not .Reviewed}}, not reviewed yet{{end}}{{if not .Active}}, hidden{{end}}</span></div>
   </div>
   {{else}}<p class="muted">No questions match.</p>{{end}}
 </form>
