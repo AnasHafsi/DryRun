@@ -44,7 +44,7 @@ var certPaths = []Path{
 				Why: "The shared starting point: core services, pricing and security basics."},
 			{Name: "AWS Certified Solutions Architect – Associate", Level: "Associate", Code: "SAA-C03",
 				Why: "Networking, storage, availability and cost. Most DevOps work rests on this."},
-			{Name: "AWS Certified CloudOps Engineer – Associate", Level: "Associate",
+			{Name: "AWS Certified CloudOps Engineer – Associate", Level: "Associate", Code: "SOA-C03",
 				Why: "Deploying, monitoring and troubleshooting running systems. It replaced the SysOps Administrator exam in 2025."},
 			{Name: "AWS Certified DevOps Engineer – Professional", Level: "Professional",
 				Why: "CI/CD, infrastructure as code, monitoring and automated recovery at scale. The senior step of this path."},
