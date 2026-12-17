@@ -1,0 +1,79 @@
+{
+ "name": "AWS Certified Developer - Associate",
+ "code": "DVA-C03",
+ "exam_questions": 65,
+ "exam_minutes": 130,
+ "pass_percent": 72,
+ "domains": [
+  {
+   "number": 1,
+   "name": "Development with AWS Services",
+   "weight": 30
+  },
+  {
+   "number": 2,
+   "name": "Security",
+   "weight": 26
+  },
+  {
+   "number": 3,
+   "name": "Testing and Deployment",
+   "weight": 22
+  },
+  {
+   "number": 4,
+   "name": "Troubleshooting and Optimization",
+   "weight": 22
+  }
+ ],
+ "tasks": [
+  {
+   "code": "1.1",
+   "title": "Develop code for applications that are hosted on AWS"
+  },
+  {
+   "code": "1.2",
+   "title": "Develop code for AWS Lambda"
+  },
+  {
+   "code": "1.3",
+   "title": "Use data stores during application development"
+  },
+  {
+   "code": "2.1",
+   "title": "Implement authentication and authorization mechanisms for applications and AWS services"
+  },
+  {
+   "code": "2.2",
+   "title": "Implement encryption and manage sensitive data by using AWS services"
+  },
+  {
+   "code": "2.3",
+   "title": "Identify and mitigate security risks associated with using and integrating AI services into application development"
+  },
+  {
+   "code": "3.1",
+   "title": "Prepare application artifacts to be deployed to AWS"
+  },
+  {
+   "code": "3.2",
+   "title": "Implement and automate application testing in AWS environments"
+  },
+  {
+   "code": "3.3",
+   "title": "Deploy code by using AWS continuous integration and continuous delivery (CI/CD) services"
+  },
+  {
+   "code": "4.1",
+   "title": "Assist in a root cause analysis"
+  },
+  {
+   "code": "4.2",
+   "title": "Apply logging, monitoring, and observability best practices"
+  },
+  {
+   "code": "4.3",
+   "title": "Optimize applications by using AWS services and features"
+  }
+ ]
+}

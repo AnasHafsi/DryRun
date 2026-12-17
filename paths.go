@@ -28,7 +28,7 @@ var certPaths = []Path{
 		Steps: []PathStep{
 			{Name: "AWS Certified Cloud Practitioner", Level: "Foundational", Code: "CLF-C02",
 				Why: "Cloud vocabulary, core services, pricing and shared responsibility. Everything else builds on it."},
-			{Name: "AWS Certified Developer – Associate", Level: "Associate",
+			{Name: "AWS Certified Developer – Associate", Level: "Associate", Code: "DVA-C03",
 				Why: "Building and deploying apps on AWS: Lambda, API Gateway, DynamoDB, CI/CD and secure access with IAM."},
 			{Name: "Certified Kubernetes Application Developer (CKAD)", Level: "Hands-on",
 				Why: "Running your app on Kubernetes. A practical exam in a live terminal, not multiple choice."},

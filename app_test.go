@@ -671,6 +671,7 @@ func TestPackCounts(t *testing.T) {
 	}{
 		{"aws-clf-c02", 164, 664, 4, 19},
 		{"aws-saa-c03", 181, 725, 4, 14},
+		{"aws-dva-c03", 141, 576, 4, 12},
 	} {
 		var questions, choices, domains, tasks int
 		e.a.db.QueryRow(`SELECT COUNT(*) FROM questions q JOIN domains d ON d.id = q.domain_id JOIN certifications c ON c.id = d.cert_id WHERE c.slug = ?`, want.slug).Scan(&questions)
